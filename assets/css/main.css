@@ -11,8 +11,6 @@
   src: url(../fonts/instrument-serif.woff2) format('woff2'); }
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 600; font-display: swap;
   src: url(../fonts/jetbrains-mono.woff2) format('woff2'); }
-@font-face { font-family: 'Sacramento'; font-style: normal; font-weight: 400; font-display: block;
-  src: url(../fonts/sacramento.woff2) format('woff2'); }
 
 :root {
   /* Sunrise palette */
@@ -270,19 +268,12 @@ button { font: inherit; color: inherit; }
 
 /* The name. Real text for screen readers and search; the canvas draws the grass over it. */
 .name {
-  position: relative; margin: 0; font-family: 'Sacramento', 'Instrument Serif', cursive; font-weight: 400; line-height: 0.92; letter-spacing: 0;
-  font-size: clamp(4.2rem, min(14.5vw, 22vh), 15rem); margin-top: 0.2em;
-  color: #3d4250; user-select: none; -webkit-user-select: none;
-  width: fit-content; max-width: 100%;
+  position: relative; margin: 0; font-weight: 800; text-transform: uppercase; line-height: 0.84; letter-spacing: -0.045em;
+  font-size: clamp(3.4rem, min(13.5vw, 21vh), 14rem); color: var(--ink); user-select: none; -webkit-user-select: none;
+  width: fit-content; max-width: 100%; margin-top: var(--s-2);
 }
 .name-line { display: block; white-space: nowrap; }
-/* Without the canvas (no JS, or before it draws): silver script with a dark edge. */
-.name-line { padding-inline: 0.06em; /* room for the script's swashes */
-  background: linear-gradient(180deg, #fff 0%, #d9dde5 40%, #6d7484 50%, #a9afbb 57%, #eef0f5 82%, #8c93a1 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0.014em #3d4250;
-  filter: drop-shadow(0 0.02em 0.03em rgb(60 8 50 / 0.5)); }
-.js-grass .name-line, .grass-pending .name-line { background: none; -webkit-text-stroke: 0; filter: none; }
-.name-line + .name-line { padding-left: 0.6em; margin-top: -0.12em; }
+.name-line + .name-line { padding-left: 0.42em; }
 .js-grass .name-text { color: transparent; } /* the canvas draws the letters and the grass */
 .name canvas { position: absolute; pointer-events: none; }
 .name .turf-under { z-index: 0; }
@@ -645,8 +636,7 @@ html.no-anim * { transition: none !important; animation-duration: 0s !important;
 }
 @media (max-width: 600px) {
   .name-line + .name-line { padding-left: 0; }
-  .name { font-size: 25vw; }
-  .name-line + .name-line { padding-left: 0.35em; }
+  .name { font-size: 19vw; }
   .carousel > li { width: 84vw; }
   .facts { grid-template-columns: 1fr; }
   .skate-card { grid-template-columns: 1fr; }

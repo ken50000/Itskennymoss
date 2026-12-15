@@ -60,7 +60,6 @@ function head({ title, description, rel, css = [], home = false, path = '' }) {
 <meta property="og:image" content="https://ken50000.github.io/Itskennymoss/assets/img/og.jpg">
 <link rel="icon" href="${favicon}">
 <link rel="preload" href="${rel}assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-${home ? `<link rel="preload" href="${rel}assets/fonts/sacramento.woff2" as="font" type="font/woff2" crossorigin>` : ""}
 <link rel="stylesheet" href="${rel}assets/css/main.css?v=${V}">
 ${css.map((c) => `<link rel="stylesheet" href="${rel}assets/css/${c}.css?v=${V}">`).join('\n')}
 <script>${boot}</script>
