@@ -1,29 +1,336 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Itskennymoss — Design Portfolio</title>
-  <style>
-    :root { color-scheme: light dark; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #111;
-      color: #f2f2f2;
-    }
-    main { text-align: center; padding: 2rem; }
-    h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0 0 .5rem; letter-spacing: -0.02em; }
-    p { margin: 0; opacity: .7; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kennedy Campbell · UX Designer</title>
+<meta name="description" content="Kennedy Campbell is a UX designer at Walmart Global Tech designing UI for enterprise finance tools.">
+<meta name="theme-color" content="#ff3d8b">
+<meta property="og:title" content="Kennedy Campbell · UX Designer">
+<meta property="og:description" content="Kennedy Campbell is a UX designer at Walmart Global Tech designing UI for enterprise finance tools.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ken50000.github.io/Itskennymoss/assets/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe14d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ff7a1a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff1f6b%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2238%22%20width%3D%2264%22%20height%3D%2226%22%20fill%3D%22%231d0a20%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/main.css?v=mxp4h46u">
+
+<script>(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('grass-pending');setTimeout(function(){d.classList.remove('grass-pending')},4000);try{if(!localStorage.getItem('kc-sunrise-seen'))d.classList.add('intro-0')}catch(e){}})();</script>
 </head>
 <body>
-  <main>
-    <h1>Itskennymoss</h1>
-    <p>Design portfolio — coming soon.</p>
-  </main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav" role="banner">
+  <a class="brand" href="./" aria-label="Kennedy Campbell, home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Kennedy Campbell</span></a>
+  <nav aria-label="Main">
+    <ul class="nav-links">
+      <li><a href="#work" data-section="work">Work</a></li>
+      <li><a href="#about" data-section="about">About</a></li>
+      <li><a href="resume/">Résumé</a></li>
+      <li><a href="#contact" data-section="contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<div class="intro-ui" aria-live="polite"><span class="mono">Sunrise</span><button type="button" class="intro-skip">Skip intro</button></div>
+<p class="intro-caption" aria-hidden="true">Good morning.</p>
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-name">
+    <div class="sky" aria-hidden="true">
+      <div class="sky-day"></div>
+      <div class="sky-night"></div>
+      <div class="sky-dawn"></div>
+      <div class="sky-rise"></div>
+      <div class="stars"></div>
+      <div class="horizon-glow"></div>
+      <div class="sun-layer" data-speed="-0.25" style="position:absolute;inset:0"><div class="rays"></div><div class="sun"></div></div>
+      <div class="clouds" data-speed="-0.12" style="position:absolute;inset:0"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+      <div class="bloom"></div>
+      <div class="orbs" data-speed="0.18" style="position:absolute;inset:0"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span></div>
+      <div class="hills" data-speed="0.06">
+        <svg viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+          <path class="hill-back" d="M0 170 C 180 90 320 120 480 150 S 820 60 1000 120 S 1300 110 1440 80 V300 H0Z"/>
+          <path class="hill-mid" d="M0 220 C 160 170 330 200 520 190 S 860 150 1060 200 S 1320 170 1440 190 V300 H0Z"/>
+          <path class="hill-front" d="M0 262 C 240 240 420 270 720 258 S 1200 238 1440 256 V300 H0Z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-inner container">
+      <p class="hero-kicker mono"><span class="dot" aria-hidden="true"></span>Portfolio · Bentonville, Arkansas</p>
+      <h1 class="name" id="hero-name" tabindex="-1"><span class="name-text"><span class="name-line">Kennedy</span> <span class="name-line">Campbell</span></span></h1>
+      <div class="hero-row">
+        <p class="hero-role">UX <span class="serif">Designer</span></p>
+        <div class="hero-intro glass">
+          <p class="lead">I'm a UX designer who specializes in creating intuitive, visually polished experiences and simplifying complex workflows. I combine strong UI design, user-centered research, and rapid prototyping to turn complicated business problems into thoughtful, accessible solutions that make products easier to use.</p>
+          <p class="sub">I'm Kennedy. At Walmart Global Tech, I design the UI for ReimburseMe, the app associates use to get their expenses paid back. Before that, I helped launch Ani, an animanga social app, from its first screens.</p>
+          <div class="hero-tools">
+            <span class="mow-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg><span class="hint-mouse">Move across the grass to mow my name</span><span class="hint-touch">Swipe across the grass to mow my name</span></span>
+            <button type="button" class="chip-btn" data-mow-all>Mow it for me</button>
+            <button type="button" class="chip-btn" data-regrow hidden>Grow the grass back</button>
+            <span class="visually-hidden" role="status" data-mow-status></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#work"><span class="mono">Explore the work</span><span class="pill" aria-hidden="true"></span></a>
+  </section>
+
+  <div class="band" aria-hidden="true"><div class="band-track"><span>UX design <i>✺</i> User research <i>✺</i> Prototyping <i>✺</i> Design systems <i>✺</i> Visual QA <i>✺</i> Usability testing <i>✺</i> Information architecture <i>✺</i> Skateboarding <i>✺</i></span><span>UX design <i>✺</i> User research <i>✺</i> Prototyping <i>✺</i> Design systems <i>✺</i> Visual QA <i>✺</i> Usability testing <i>✺</i> Information architecture <i>✺</i> Skateboarding <i>✺</i></span></div></div>
+
+  <section class="work on-dark" id="work" aria-labelledby="work-title">
+    <div class="container section-head">
+      <div>
+        <p class="eyebrow mono">Selected work · 9 projects</p>
+        <h2 class="section-title" id="work-title"><span class="split-line"><span>Featured</span></span><span class="split-line"><span class="serif" style="--d:120ms">work</span></span></h2>
+        <p class="work-lede reveal">Enterprise tools, consumer apps, class projects, and experiments. Drag, swipe, or use the arrows. NDA projects open with a passcode.</p>
+      </div>
+      <div class="carousel-controls">
+        <span class="car-count" aria-hidden="true"><b>01</b> / 09</span>
+        <button type="button" class="car-btn" data-car-prev aria-label="Previous projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="car-btn" data-car-next aria-label="Next projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <ul class="carousel" tabindex="0" aria-label="Projects. Use the left and right arrow keys to scroll.">
+      <li>
+  <a class="card" href="work/reimburseme/" style="--c:#ffb800;--c2:#ff7a1a" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/reimburseme/cover-sm.webp" alt="Abstract ReimburseMe cover: a laptop and phone with simplified expense screens, and a receipt being split into line items" width="900" height="563" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">01 / 09</span>
+      <span class="card-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>NDA · Passcode</span>
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Itemizations</li><li style="--i:1">OCR receipt capture</li><li style="--i:2">Per diem</li><li style="--i:3">Visual QA</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Enterprise · Expense app</p>
+      <h3 class="card-title">ReimburseMe</h3>
+      <p class="card-sum">A year of growing on Walmart's expense app, from UI updates to owning the itemizations flow.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/workforce-planning/" style="--c:#ff7a1a;--c2:#ff4f6d" draggable="false">
+    <div class="card-media">
+      <div class="poster" aria-hidden="true"><div class="poster-word">Workforce<span class="serif">Planning Portal</span></div></div><span class="poster-note">Screens to be added</span>
+      <span class="card-num" aria-hidden="true">02 / 09</span>
+      
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Design system migration</li><li style="--i:1">Scheduling dashboard</li><li style="--i:2">AI at the point of conflict</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Enterprise · Scheduling tool</p>
+      <h3 class="card-title">Workforce Planning Portal</h3>
+      <p class="card-sum">Bringing a legacy store scheduling tool onto Walmart's new design system, with AI help built into the moment a conflict comes up.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/ani/" style="--c:#ff1f6b;--c2:#d4148f" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/ani/cover-sm.webp" alt="Ani character illustration by Kyle Kelley of a red-haired girl in a white outfit, sitting on a white block against a red background" width="840" height="694" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">03 / 09</span>
+      
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Discovery sprint</li><li style="--i:1">Design system</li><li style="--i:2">MVP launch</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Consumer · Social app</p>
+      <h3 class="card-title">Ani</h3>
+      <p class="card-sum">Designing an animanga social app from first screens to an MVP that reached 10K+ downloads in its first month.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/topcoder-ideas/" style="--c:#ff5b5b;--c2:#ff3d8b" draggable="false">
+    <div class="card-media">
+      <div class="poster" aria-hidden="true"><div class="poster-word">Topcoder<span class="serif">Ideas</span></div></div><span class="poster-note">Screens to be added</span>
+      <span class="card-num" aria-hidden="true">04 / 09</span>
+      
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Feature design</li><li style="--i:1">Submission flow</li><li style="--i:2">Community voting</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Community platform</p>
+      <h3 class="card-title">Topcoder Ideas</h3>
+      <p class="card-sum">A community space where Topcoder members submit, discover, and upvote ideas that can grow into paid challenges.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/walmart-intake-forms/" style="--c:#ffe14d;--c2:#ffb800" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/walmart-intake-forms/cover-sm.webp" alt="Abstract cover: a desktop showing a step-by-step intake form with an approvals panel, beside a stack of forms with a check mark" width="900" height="563" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">05 / 09</span>
+      <span class="card-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>NDA · Passcode</span>
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Internal tool</li><li style="--i:1">Prototype</li><li style="--i:2">Presented to the CTO</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Internship · Enterprise internal app</p>
+      <h3 class="card-title">Walmart Intake Form Redesign</h3>
+      <p class="card-sum">My summer 2024 Walmart internship project: redesigning an internal app so vendors and approvers can submit and process intake forms faster.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/texstyle/" style="--c:#c6ec5a;--c2:#ffe14d" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/texstyle/cover-sm.webp" alt="Texstyle cover: the texstyle logo on a phone, beside cards for sustainability, labor practices, and transparency" width="900" height="563" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">06 / 09</span>
+      <span class="card-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Prototype video</span>
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Team of four</li><li style="--i:1">Usability testing</li><li style="--i:2">Hi-fi prototype</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Mobile · Shopping app</p>
+      <h3 class="card-title">Texstyle</h3>
+      <p class="card-sum">A shopping app that grades clothing brands on sustainability, labor, and transparency, so shoppers can spot better options.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/fitness-bingo/" style="--c:#ff3d8b;--c2:#ffb800" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/fitness-bingo/cover-sm.webp" alt="Fitness Bingo cover: a phone showing a bingo board with a completed diagonal, under rainbow waves" width="900" height="563" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">07 / 09</span>
+      
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Gamification</li><li style="--i:1">Lo-fi to final</li><li style="--i:2">Solo project</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Mobile · Fitness app</p>
+      <h3 class="card-title">Fitness Bingo</h3>
+      <p class="card-sum">A mobile app that turns workouts into bingo challenges, so trying new exercises feels like a game.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/data-platform-concept/" style="--c:#d4148f;--c2:#7a1fd6" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/data-platform-concept/cover-sm.webp" alt="Abstract cover: a report hub in a browser window, an AI chat drawer beside it, and the bar chart it builds" width="900" height="563" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">08 / 09</span>
+      <span class="card-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>NDA · Passcode</span>
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Concept film</li><li style="--i:1">AI-assisted reporting</li><li style="--i:2">Desktop and mobile</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Concept · Data tool</p>
+      <h3 class="card-title">Data Platform Concept</h3>
+      <p class="card-sum">A concept film for an internal data and dashboard tool. Under NDA, so it's shared by passcode.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+<li>
+  <a class="card" href="work/elephant-in-the-room/" style="--c:#ffc83d;--c2:#ff7a1a" draggable="false">
+    <div class="card-media">
+      <img src="assets/img/elephant-in-the-room/cover-sm.webp" alt="The Elephant in the Room home page, with a blue cartoon elephant saying &quot;ahem&quot;, the tagline &quot;Speak up. Work together. Make things better.&quot;, and a QR code for players to join" width="900" height="550" loading="lazy" decoding="async">
+      <span class="card-num" aria-hidden="true">09 / 09</span>
+      <span class="card-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Prototype video</span>
+      <span class="card-glare" aria-hidden="true"></span>
+      <ul class="card-hover" aria-hidden="true"><li style="--i:0">Facilitation design</li><li style="--i:1">Safety by design</li><li style="--i:2">Built with AI</li></ul>
+    </div>
+    <div class="card-body">
+      <p class="mono card-cat">Web app · Team game</p>
+      <h3 class="card-title">The Elephant in the Room</h3>
+      <p class="card-sum">A phone game that helps a team say the hard thing safely, then choose three commitments together.</p>
+      <span class="card-cta">Open case study <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </div>
+  </a>
+</li>
+    </ul>
+    <div class="container">
+      <div class="car-progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="container about-grid">
+      <div class="portrait-wrap reveal">
+        <div style="position:relative">
+          <button type="button" class="portrait-btn" aria-pressed="false" aria-label="Show the photo in full color"><div class="portrait"><img src="assets/img/about/portrait.webp" alt="Kennedy Campbell smiling against a red wall, wearing glasses and a black fur trapper hat" width="1049" height="1117" loading="lazy" decoding="async"></div></button>
+          <svg class="scribble s-sun" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><circle cx="60" cy="60" r="20"/><path d="M60 10v18M60 92v18M10 60h18M92 60h18M25 25l13 13M82 82l13 13M95 25L82 38M38 82L25 95"/></svg>
+          <svg class="scribble s-star" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 0l9 38 41 12-41 12-9 38-9-38L0 50l41-12z"/></svg>
+          <svg class="scribble s-loop" viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M5 60 C 40 10, 70 10, 60 45 S 110 80, 120 40 S 170 10, 195 30"/></svg>
+        </div>
+        <p class="portrait-cap mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg> <span class="hint-mouse">Hover or click for color</span><span class="hint-touch">Tap for color</span></p>
+      </div>
+      <div>
+        <p class="eyebrow mono">About</p>
+        <h2 class="section-title" id="about-title"><span class="split-line"><span>Hi, I'm</span></span><span class="split-line"><span class="serif" style="--d:120ms">Kennedy.</span></span></h2>
+        <p class="about-lead reveal">Thanks for stopping by! I'm a UX designer originally from West Bloomfield, Michigan. I'm passionate about creating <span class="hl">intuitive experiences that solve real problems.</span></p>
+        <p class="reveal">At Walmart Global Tech, I design the UI for ReimburseMe, Walmart's expense reimbursement app. I studied Experience Architecture (human-computer interaction) at Michigan State University, and I designed Ani, an animanga social app.</p>
+
+        <h3 class="reveal">How I work</h3>
+        <p class="reveal">I believe great design goes beyond aesthetics. It's about understanding people. I focus on identifying user needs, simplifying complex interactions, and designing solutions that feel natural and intuitive.</p>
+        <p class="reveal">And I love visual QA. Comparing what shipped against the design and chasing down every mismatch is like solving a puzzle.</p>
+
+        <h3 class="reveal">Off the clock <span class="tag">Since 2021</span></h3>
+        <div class="skate-card reveal">
+          <p>Outside of design, I'm a sponsored skateboarder and creator who loves exploring new ways to stay creative.</p>
+          <span class="todo-inline" style="color:var(--sun)">Skate photo to be added</span>
+          <svg class="board" viewBox="0 0 240 80" aria-hidden="true"><rect x="10" y="18" width="220" height="30" rx="15" fill="#ff3d8b" stroke="#ffe14d" stroke-width="4"/><path d="M40 26h160" stroke="#ffe14d" stroke-width="3" stroke-dasharray="6 8"/><circle cx="58" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/><circle cx="182" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/></svg>
+        </div>
+
+        <dl class="facts" data-stagger>
+          <div><dt class="mono">Experience</dt><dd>6 years of experience</dd></div>
+          <div><dt class="mono">Based in</dt><dd>Bentonville, Arkansas</dd></div>
+          <div><dt class="mono">Education</dt><dd>B.A. Experience Architecture, Michigan State University, May 2025</dd></div>
+          <div><dt class="mono">Elsewhere</dt><dd><a href="https://www.linkedin.com/in/kennedypcampbell/" rel="noopener">LinkedIn</a> · <a href="resume/">Résumé</a></dd></div>
+        </dl>
+
+        <h3 class="reveal">Experience</h3>
+        <ol class="timeline" data-stagger>
+          <li><p class="mono when">2024 – now</p><h4>UX Designer · Walmart Global Tech</h4><p class="where">Bentonville, AR</p><p>I design UI for flows in ReimburseMe, Walmart's expense app, on a team led by a senior UX designer.</p></li>
+          <li><p class="mono when">Jun – Aug 2024</p><h4>Product Management Specialist Intern · Walmart Global Tech</h4><p class="where">Bentonville, AR</p><p>Prioritized roadmaps, ran competitive analysis, prototyped an internal expense platform, and presented to the CTO.</p></li>
+          <li><p class="mono when">Jun 2024</p><h4>Web Design Intern · MSU ADA Accessibility</h4><p class="where">West Bloomfield, MI</p><p>Made wireframes and prototypes and ran usability tests to shape a client's accessibility roadmap.</p></li>
+          <li><p class="mono when">Feb 2022 – Jun 2025</p><h4>UX Design Lead · Ani</h4><p class="where">Nashville, TN</p><p>Designed the core experience and design system for an animanga social app. The MVP reached 10K+ downloads in its first month.</p></li>
+        </ol>
+
+        <h3 class="reveal">Skills and tools</h3>
+        <p class="mono chip-label">Practice</p>
+        <ul class="chips" data-stagger><li>User research</li><li>Usability testing</li><li>Wireframing</li><li>Prototyping</li><li>Information architecture</li><li>User flows</li><li>Visual QA</li><li>Agile / Scrum</li><li>Product lifecycle management</li><li>B2B and B2C</li></ul>
+        <p class="mono chip-label">Tools</p>
+        <ul class="chips" data-stagger><li>Figma</li><li>Figma Make</li><li>Adobe Creative Suite</li><li>Miro</li><li>Jira</li><li>Confluence</li><li>Canva</li><li>HTML / CSS</li><li>VS Code</li><li>GitHub</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact on-dark" id="contact" aria-labelledby="contact-title">
+    <div class="set-sun" data-speed="-0.18" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true"></div>
+    <div class="container">
+      <p class="eyebrow mono">Contact</p>
+      <h2 id="contact-title"><span class="split-line"><span>Let's make</span></span><span class="split-line"><span style="--d:100ms">something</span></span><span class="split-line"><span class="serif" style="--d:200ms">bright.</span></span></h2>
+      <p class="contact-sub reveal">Have a project, a question, or just want to talk design? Say hello. Need the passcode for an NDA project? Ask me by email.</p>
+      <a class="mail-link reveal" href="mailto:campbellkennedy09@gmail.com">campbellkennedy09@gmail.com</a>
+      <div class="contact-actions reveal">
+        <button type="button" class="btn" data-copy="campbellkennedy09@gmail.com">Copy email</button>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/kennedypcampbell/" rel="noopener">LinkedIn <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-ghost" href="resume/">Résumé <span class="arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+      <p class="copy-status" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer on-dark">
+  <div class="container">
+    <p style="margin:0">© 2026 Kennedy Campbell. Designed around a sunrise.</p>
+    <ul>
+      <li><a href="mailto:campbellkennedy09@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/kennedypcampbell/" rel="noopener">LinkedIn</a></li>
+      <li><a href="resume/">Résumé</a></li>
+      <li><button type="button" class="replay-btn" data-replay-sunrise>Replay the sunrise</button></li>
+    </ul>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script src="assets/js/site.js?v=mxp4h46u" defer></script>
+<script src="assets/js/sunrise.js?v=mxp4h46u" defer></script>
+<script src="assets/js/grass.js?v=mxp4h46u" defer></script>
+<script src="assets/js/home.js?v=mxp4h46u" defer></script>
 </body>
 </html>
