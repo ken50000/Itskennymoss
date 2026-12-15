@@ -1,17 +1,14 @@
 /* The opening sunrise. The <head> script has already chosen a starting state:
-   - first visit, motion allowed: html.intro-0 (night) and this file plays the sequence
-   - returning visit or reduced motion: no intro classes; the homepage shows straight away
+   - arriving from outside the site, or refreshing: html.intro-0 (night) and this file plays the sequence
+   - coming back from a case study (link or Back button), or reduced motion: the homepage shows straight away
    States are CSS classes; this file only changes classes on a timeline, so the animation itself is
    opacity and transform on the GPU. Any key, click, wheel, or touch skips to the end. */
 (() => {
   const root = document.documentElement;
-  const KEY = 'kc-sunrise-seen';
   const done = () => dispatchEvent(new Event('sunrise:done'));
-  const setSeen = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } };
 
   const replay = document.querySelectorAll('[data-replay-sunrise]');
   replay.forEach((b) => b.addEventListener('click', () => {
-    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
     scrollTo({ top: 0, behavior: 'auto' });
     location.reload();
   }));
@@ -34,7 +31,6 @@
     if (skipped) root.classList.add('no-anim');
     root.classList.remove('intro-0', 'intro-1', 'intro-2', 'glow', 'rise2');
     root.classList.add('intro-in');
-    setSeen();
     if (skipped) {
       void root.offsetWidth;
       requestAnimationFrame(() => root.classList.remove('no-anim'));
@@ -51,14 +47,19 @@
   ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, onSkip, { capture: true, passive: true }));
   document.querySelector('.intro-skip')?.addEventListener('click', () => finish(true));
 
+  // About 2.5 seconds in all: short enough that nobody waits, long enough to feel like a sunrise.
+  // Greeting follows the visitor's clock.
+  const h = new Date().getHours();
+  const cap = document.querySelector('.intro-caption');
+  if (cap) cap.textContent = h < 5 || h >= 18 ? 'Good evening.' : h < 12 ? 'Good morning.' : 'Good afternoon.';
   // Scene 1: darkness, then a glow on the horizon.
-  at(250, () => root.classList.add('glow'));
+  at(80, () => root.classList.add('glow'));
   // The sun begins to rise; dawn colors spread.
-  at(1700, () => { root.classList.remove('intro-0'); root.classList.add('intro-1'); });
+  at(500, () => { root.classList.remove('intro-0'); root.classList.add('intro-1'); });
   // Scene 2: brighter, yellow, orange and pink blend in.
-  at(3500, () => root.classList.add('rise2'));
+  at(1250, () => root.classList.add('rise2'));
   // Full brightness: the world saturates with light.
-  at(5300, () => { root.classList.remove('intro-1', 'rise2'); root.classList.add('intro-2'); });
+  at(1900, () => { root.classList.remove('intro-1', 'rise2'); root.classList.add('intro-2'); });
   // Scene 3: the light settles into the homepage; name and navigation arrive.
-  at(6500, () => finish(false));
+  at(2450, () => finish(false));
 })();

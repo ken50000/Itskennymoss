@@ -11,11 +11,11 @@ export const site = {
   experience: '6 years of experience',
   description:
     'Kennedy Campbell is a UX designer at Walmart Global Tech designing UI for enterprise finance tools.',
-  // Her own two-sentence intro (kept in her words).
+  // Hero intro: the specific line leads (from her own intro); the general one is trimmed to a single line.
   intro:
-    "I'm a UX designer who specializes in creating intuitive, visually polished experiences and simplifying complex workflows. I combine strong UI design, user-centered research, and rapid prototyping to turn complicated business problems into thoughtful, accessible solutions that make products easier to use.",
-  introSub:
     "I'm Kennedy. At Walmart Global Tech, I design the UI for ReimburseMe, the app associates use to get their expenses paid back. Before that, I helped launch Ani, an animanga social app, from its first screens.",
+  introSub:
+    'I specialize in intuitive, visually polished experiences and simplifying complex workflows.',
 };
 
 // Each project's own colors sit inside the sunrise palette.

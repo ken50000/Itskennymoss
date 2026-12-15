@@ -44,7 +44,7 @@ function head({ title, description, rel, css = [], home = false, path = '' }) {
   const full = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
   // Runs before paint: choose the sunrise state so nothing flashes.
   const boot = home
-    ? `(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('grass-pending');setTimeout(function(){d.classList.remove('grass-pending')},4000);try{if(!localStorage.getItem('kc-sunrise-seen'))d.classList.add('intro-0')}catch(e){}})();`
+    ? `(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('grass-pending');setTimeout(function(){d.classList.remove('grass-pending')},4000);try{var n=performance.getEntriesByType('navigation')[0],t=n&&n.type,r=document.referrer,inside=r&&new URL(r).origin===location.origin;if(t==='reload'||(t!=='back_forward'&&!inside))d.classList.add('intro-0')}catch(e){d.classList.add('intro-0')}})();`
     : `document.documentElement.classList.add('js');`;
   return `<!doctype html>
 <html lang="en">
@@ -60,6 +60,7 @@ function head({ title, description, rel, css = [], home = false, path = '' }) {
 <meta property="og:image" content="https://ken50000.github.io/Itskennymoss/assets/img/og.jpg">
 <link rel="icon" href="${favicon}">
 <link rel="preload" href="${rel}assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+${home ? `<link rel="preload" href="${rel}assets/fonts/sacramento.woff2" as="font" type="font/woff2" crossorigin>` : ""}
 <link rel="stylesheet" href="${rel}assets/css/main.css?v=${V}">
 ${css.map((c) => `<link rel="stylesheet" href="${rel}assets/css/${c}.css?v=${V}">`).join('\n')}
 <script>${boot}</script>
@@ -236,9 +237,11 @@ ${nav(rel, 'home')}
 
         <h3 class="reveal">Off the clock <span class="tag">Since 2021</span></h3>
         <div class="skate-card reveal">
-          <p>Outside of design, I'm a sponsored skateboarder and creator who loves exploring new ways to stay creative.</p>
-          <span class="todo-inline" style="color:var(--sun)">Skate photo to be added</span>
-          <svg class="board" viewBox="0 0 240 80" aria-hidden="true"><rect x="10" y="18" width="220" height="30" rx="15" fill="#ff3d8b" stroke="#ffe14d" stroke-width="4"/><path d="M40 26h160" stroke="#ffe14d" stroke-width="3" stroke-dasharray="6 8"/><circle cx="58" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/><circle cx="182" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/></svg>
+          <figure class="skate-photo">${img(rel, 'about/skate', 'Kennedy at a skate park event, smiling and holding skateboard decks')}</figure>
+          <div class="skate-text">
+            <p>Outside of design, I'm a sponsored skateboarder and creator who loves exploring new ways to stay creative.</p>
+            <svg class="board" viewBox="0 0 240 80" aria-hidden="true"><rect x="10" y="18" width="220" height="30" rx="15" fill="#ff3d8b" stroke="#ffe14d" stroke-width="4"/><path d="M40 26h160" stroke="#ffe14d" stroke-width="3" stroke-dasharray="6 8"/><circle cx="58" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/><circle cx="182" cy="62" r="11" fill="#ffe14d" stroke="#1d0a20" stroke-width="4"/></svg>
+          </div>
         </div>
 
         <dl class="facts" data-stagger>
@@ -263,7 +266,7 @@ ${nav(rel, 'home')}
   </section>
 
   <section class="contact on-dark" id="contact" aria-labelledby="contact-title">
-    <div class="set-sun" data-speed="-0.18" aria-hidden="true"></div>
+    <div class="set-sun" aria-hidden="true"></div>
     <div class="sea" aria-hidden="true"></div>
     <div class="container">
       <p class="eyebrow mono">Contact</p>

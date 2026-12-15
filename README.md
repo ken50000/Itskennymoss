@@ -46,7 +46,9 @@ and commit the generated `index.html`, `resume/` and `work/` files with your cha
 
 ### Motion and accessibility
 
-- The sunrise plays once per browser (stored in `localStorage`), can be skipped with any key, click, scroll or the
-  Skip button, and never plays with reduced motion on. "Replay the sunrise" is in the footer.
-- The name is a real `<h1>`; the canvases are decorative. "Mow it for me" does the same thing from a keyboard.
+- The sunrise (about 2.5s) plays on every refresh and on any arrival from outside the site, but not when moving
+  between pages of the site. It can be skipped with any key, click, scroll or the Skip button, and never plays with
+  reduced motion on. "Replay the sunrise" is in the footer.
+- The name is a real `<h1>` set in Sacramento (self-hosted). `assets/js/grass.js` draws it as chrome wire with a
+  grass fringe around the strokes, so it stays readable before it is mowed; the canvases are decorative. "Mow it for me" does the same thing from a keyboard.
   With reduced motion the grass is off and the plain name shows.

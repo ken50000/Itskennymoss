@@ -1,12 +1,12 @@
 /* Résumé page: the résumé as a sheet of paper lit by the sunrise. */
 .r-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
-.paper { position: relative; margin: clamp(-2rem, -3vw, -1rem) auto clamp(3rem, 7vw, 5rem); max-width: 1080px; background: #fffdf8; border-radius: var(--radius);
-  padding: clamp(1.5rem, 5vw, 3.5rem); box-shadow: 0 50px 90px -50px rgb(110 18 87 / 0.55), 0 0 0 1px var(--line); }
+.paper { position: relative; margin: calc(-1 * var(--s-6)) auto var(--section); max-width: 1080px; background: #fffdf8; border-radius: var(--radius);
+  padding: clamp(var(--s-5), 5vw, var(--s-8)); box-shadow: 0 50px 90px -50px rgb(110 18 87 / 0.55), 0 0 0 1px var(--line); }
 .paper::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; border-radius: var(--radius) var(--radius) 0 0; background: var(--grad-sunrise); }
 .paper-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--ink); }
 .paper-name { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
 .paper-contact { margin: 0; color: var(--muted); }
-.r-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr); gap: 2rem; padding: 2rem 0; border-bottom: 1px solid var(--line); }
+.r-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr); gap: var(--s-6); padding: var(--s-6) 0; border-bottom: 1px solid var(--line); }
 .r-sec:last-child { border-bottom: 0; padding-bottom: 0; }
 .r-sec h2 { margin: 0.25rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--deep); }
 .r-lede { margin: 0; font-size: 1.15rem; line-height: 1.55; max-width: 62ch; }

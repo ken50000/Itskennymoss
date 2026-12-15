@@ -64,7 +64,7 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = `${f.ls}px`;
     return lines.map((el) => {
       const r = el.getBoundingClientRect();
-      const text = el.textContent.trim().toUpperCase();
+      const text = el.textContent.trim();
       const m = ctx.measureText(text);
       const a = m.fontBoundingBoxAscent ?? f.size * 0.9;
       const d = m.fontBoundingBoxDescent ?? f.size * 0.25;
@@ -79,7 +79,7 @@
     const box = h1.getBoundingClientRect();
     if (!box.width) return false;
     padT = Math.round(fs * 0.3); padX = Math.round(fs * 0.12);
-    W = Math.ceil(box.width + padX * 2); H = Math.ceil(box.height + padT + fs * 0.12);
+    W = Math.ceil(box.width + padX * 2); H = Math.ceil(box.height + padT + fs * 0.4);
     dpr = Math.min(devicePixelRatio || 1, 2);
     for (const c of [under, turf]) {
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -88,30 +88,58 @@
     }
     brushR = Math.max(16, fs * 0.17);
 
-    // 1. Letters underneath.
+    // 1. Letters underneath: a polished chrome wire script, drawn as a tube in layers.
     uctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     uctx.clearRect(0, 0, W, H);
     const pos = layout(uctx, f);
-    const g = uctx.createLinearGradient(0, padT, 0, H);
-    g.addColorStop(0, '#2a0a30'); g.addColorStop(0.6, '#1d0a20'); g.addColorStop(1, '#4a0c3d');
-    uctx.fillStyle = g;
-    uctx.shadowColor = 'rgba(255, 61, 139, 0.55)'; uctx.shadowBlur = fs * 0.12;
-    pos.forEach((p) => uctx.fillText(p.text, p.x, p.y));
-    uctx.shadowBlur = 0;
-    // a thin sunrise edge on top of each letter
+    const tube = Math.max(2.5, fs * 0.045);
+    uctx.lineJoin = 'round'; uctx.lineCap = 'round';
+    const pass = (style, width, dx = 0, dy = 0) => {
+      uctx.strokeStyle = style; uctx.fillStyle = style; uctx.lineWidth = width;
+      pos.forEach((p) => { uctx.fillText(p.text, p.x + dx, p.y + dy); uctx.strokeText(p.text, p.x + dx, p.y + dy); });
+    };
+    // soft drop shadow, so the silver reads on the bright sky
+    uctx.shadowColor = 'rgba(60, 8, 50, 0.55)'; uctx.shadowBlur = fs * 0.05; uctx.shadowOffsetY = fs * 0.025;
+    pass('#3d4250', tube * 1.15);
+    uctx.shadowColor = 'transparent'; uctx.shadowBlur = 0; uctx.shadowOffsetY = 0;
+    // chrome body: a reflected horizon across each line
+    const chrome = (p) => {
+      const g = uctx.createLinearGradient(0, p.y - fs * 0.75, 0, p.y + fs * 0.25);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.36, '#c6ccd6'); g.addColorStop(0.5, '#4f5666');
+      g.addColorStop(0.57, '#8e95a3'); g.addColorStop(0.8, '#e3e6ec'); g.addColorStop(1, '#6a7180');
+      return g;
+    };
+    pos.forEach((p) => {
+      uctx.strokeStyle = chrome(p); uctx.fillStyle = uctx.strokeStyle; uctx.lineWidth = tube * 0.78;
+      uctx.fillText(p.text, p.x, p.y); uctx.strokeText(p.text, p.x, p.y);
+    });
+    // specular highlights, up and to the left
+    pass('rgba(255,255,255,0.55)', tube * 0.34, -tube * 0.14, -tube * 0.16);
+    uctx.lineWidth = Math.max(0.8, tube * 0.1); uctx.strokeStyle = '#fff';
+    pos.forEach((p) => uctx.strokeText(p.text, p.x - tube * 0.2, p.y - tube * 0.22));
+    // a faint sunrise reflection
     uctx.globalCompositeOperation = 'source-atop';
     const sheen = uctx.createLinearGradient(0, 0, W, 0);
-    sheen.addColorStop(0, 'rgba(255,225,77,0.0)'); sheen.addColorStop(0.5, 'rgba(255,122,26,0.18)'); sheen.addColorStop(1, 'rgba(255,61,139,0.22)');
+    sheen.addColorStop(0, 'rgba(255,225,77,0.08)'); sheen.addColorStop(0.5, 'rgba(255,122,26,0.04)'); sheen.addColorStop(1, 'rgba(255,61,139,0.08)');
     uctx.fillStyle = sheen; uctx.fillRect(0, 0, W, H);
     uctx.globalCompositeOperation = 'source-over';
 
-    // 2. The hedge: the letters, thickened, as a shape to grow grass in.
+    // 2. The turf edge: a band along each letter's outline. Grass grows from it as a fringe,
+    //    so the letters stay crisp and readable while the grass is still on them.
     const shape = document.createElement('canvas');
     shape.width = W; shape.height = H;
     const sctx = shape.getContext('2d', { willReadFrequently: true });
     layout(sctx, f);
-    sctx.fillStyle = '#fff'; sctx.strokeStyle = '#fff'; sctx.lineJoin = 'round'; sctx.lineWidth = fs * 0.15;
-    pos.forEach((p) => { sctx.fillText(p.text, p.x, p.y); sctx.strokeText(p.text, p.x, p.y); });
+    sctx.strokeStyle = '#fff'; sctx.lineJoin = 'round'; sctx.lineWidth = tube * 2.3;
+    pos.forEach((p) => sctx.strokeText(p.text, p.x, p.y));
+    // keep the chrome tube itself clear: grass only grows around it
+    const clearCore = (ctx) => {
+      ctx.globalCompositeOperation = 'destination-out'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.lineWidth = tube * 0.95; ctx.fillStyle = ctx.strokeStyle = '#000';
+      pos.forEach((p) => { ctx.fillText(p.text, p.x, p.y); ctx.strokeText(p.text, p.x, p.y); });
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    clearCore(sctx);
     const data = sctx.getImageData(0, 0, W, H).data;
     const inside = (x, y) => { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < W && y < H && data[(y * W + x) * 4 + 3] > 128; };
 
@@ -128,16 +156,16 @@
     tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     tctx.clearRect(0, 0, W, H);
     tctx.globalAlpha = 1;
-    // soil-green base in the hedge shape
+    // a thin turf edge along the outline
     const base = tctx.createLinearGradient(0, padT, 0, H);
-    base.addColorStop(0, '#2fb344'); base.addColorStop(1, '#0d6a22');
+    base.addColorStop(0, '#3fd14a'); base.addColorStop(1, '#128a2c');
     tctx.drawImage(shape, 0, 0, W, H);
     tctx.globalCompositeOperation = 'source-in';
     tctx.fillStyle = base; tctx.fillRect(0, 0, W, H);
     tctx.globalCompositeOperation = 'source-over';
 
     // blades, back to front
-    const sp = Math.max(2.2, fs * 0.022);
+    const sp = Math.max(1.6, fs * 0.012);
     const blades = [];
     for (let y = 0; y < H; y += sp) for (let x = 0; x < W; x += sp) {
       const px = x + rand(-sp, sp) * 0.5, py = y + rand(-sp, sp) * 0.5;
@@ -146,8 +174,8 @@
     blades.sort((a, b) => a[1] - b[1]);
     const lean = rand(-0.15, 0.15);
     for (const [x, y] of blades) {
-      const L = fs * rand(0.045, 0.11);
-      const w = fs * rand(0.011, 0.022);
+      const L = fs * rand(0.018, 0.04);
+      const w = fs * rand(0.006, 0.012);
       const a = lean + rand(-0.38, 0.38);
       const tx = x + Math.sin(a) * L, ty = y - Math.cos(a) * L;
       const cx = x + Math.sin(a) * L * 0.35 + rand(-1, 1), cy = y - L * 0.55;
@@ -165,10 +193,10 @@
       }
     }
     // a few tiny flowers, in the sunrise colors
-    const fl = Math.max(6, Math.round(blades.length * 0.004));
+    const fl = Math.max(6, Math.round(blades.length * 0.003));
     for (let k = 0; k < fl; k++) {
       const [x, y] = blades[(Math.random() * blades.length) | 0];
-      const r = fs * rand(0.012, 0.02);
+      const r = fs * rand(0.009, 0.014);
       tctx.fillStyle = ['#ff3d8b', '#ffe14d', '#fff', '#ff7a1a'][k % 4];
       for (let p = 0; p < 5; p++) {
         const an = (p / 5) * Math.PI * 2;
@@ -176,6 +204,7 @@
       }
       tctx.fillStyle = '#ffb800'; tctx.beginPath(); tctx.arc(x, y - fs * 0.05, r * 0.6, 0, 7); tctx.fill();
     }
+    layout(tctx, f); clearCore(tctx);
 
     // Soft, slightly ragged brush for cutting.
     const br = Math.ceil(brushR * dpr);
@@ -378,7 +407,7 @@
 
   // ---- Start once the display font is ready ----
   const fontReady = document.fonts && document.fonts.load
-    ? Promise.race([document.fonts.load(`800 100px "Bricolage Grotesque"`), new Promise((r) => setTimeout(r, 2500))])
+    ? Promise.race([document.fonts.load(`400 100px "Sacramento"`), new Promise((r) => setTimeout(r, 2500))])
     : Promise.resolve();
   fontReady.then(() => {
     try {
