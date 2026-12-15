@@ -1,0 +1,122 @@
+{
+"about/portrait": [
+1049,
+1117
+],
+"about/portrait-sm": [
+845,
+900
+],
+"ani/color-system": [
+648,
+524
+],
+"ani/cover": [
+840,
+694
+],
+"ani/cover-sm": [
+840,
+694
+],
+"ani/final-feed": [
+470,
+492
+],
+"ani/screens": [
+463,
+302
+],
+"data-platform-concept/cover": [
+1600,
+1000
+],
+"data-platform-concept/cover-sm": [
+900,
+563
+],
+"elephant-in-the-room/commitments-phone": [
+992,
+1834
+],
+"elephant-in-the-room/cover": [
+1600,
+978
+],
+"elephant-in-the-room/cover-sm": [
+900,
+550
+],
+"elephant-in-the-room/dashboard": [
+1600,
+748
+],
+"elephant-in-the-room/how-it-works": [
+1600,
+839
+],
+"elephant-in-the-room/resolution": [
+1600,
+769
+],
+"fitness-bingo/cover": [
+1600,
+1000
+],
+"fitness-bingo/cover-sm": [
+900,
+563
+],
+"reimburseme/cover": [
+1600,
+1000
+],
+"reimburseme/cover-sm": [
+900,
+563
+],
+"texstyle/challenge": [
+670,
+1430
+],
+"texstyle/cover": [
+1600,
+1000
+],
+"texstyle/cover-sm": [
+900,
+563
+],
+"texstyle/explore": [
+670,
+1430
+],
+"texstyle/favorites": [
+670,
+1430
+],
+"texstyle/impact": [
+670,
+1430
+],
+"texstyle/impact-explained": [
+670,
+1430
+],
+"texstyle/login": [
+670,
+1430
+],
+"texstyle/search": [
+670,
+1430
+],
+"walmart-intake-forms/cover": [
+1600,
+1000
+],
+"walmart-intake-forms/cover-sm": [
+900,
+563
+]
+}
