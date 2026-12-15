@@ -153,8 +153,11 @@
   function showSteps(delay0) {
     steps.forEach((el, i) => timers.push(setTimeout(() => el.classList.add('is-shown'), delay0 + i * 120)));
   }
+  let sentLanded = false;
+  const landed = () => { if (!sentLanded) { sentLanded = true; dispatchEvent(new Event('unball:landed')); } };
   function finish() {
     if (revealed) return; revealed = true;
+    landed();
     cancelAnimationFrame(raf);
     root.classList.add('unball-done', 'unball-land');
     steps.forEach((el) => el.classList.add('is-shown'));
@@ -170,7 +173,7 @@
     if (!t0) t0 = now;
     const t = now - t0;
     draw(Math.min(t, DUR));
-    if (t >= FADE0 && !stepped) { stepped = true; root.classList.add('unball-land'); showSteps(0); }
+    if (t >= FADE0 && !stepped) { stepped = true; root.classList.add('unball-land'); showSteps(0); landed(); }
     canvas.style.opacity = (1 - clamp((t - FADE0) / (FADE1 - FADE0))).toFixed(3);
     if (t < DUR + 500) raf = requestAnimationFrame(frame);
     else finish();

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, projects, experience, skills } from './content.mjs';
-import { resume } from './resume.mjs';
+import { resume, vortexSkills } from './resume.mjs';
 import { aboutPage } from './about.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -470,8 +470,9 @@ ${nav(rel, 'resume')}
     </div>
     <nav class="container r-jump" aria-label="Résumé sections"><ul>${secs.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join('')}</ul></nav>
   </header>
-  <div class="container">
+  <div class="container r-layout" data-vortex-wrap>
     <article class="paper" data-paper>
+      <span class="r-port out" aria-hidden="true"></span><span class="r-port in" aria-hidden="true"></span>
       <header class="paper-head r-step">
         <div><p class="paper-name">${site.name}</p><p class="paper-title">${esc(site.role)}</p></div>
         <p class="paper-contact"><a href="mailto:${site.email}">${site.email}</a> · <a href="${site.linkedin}" rel="noopener">LinkedIn</a> · ${esc(resume.location)}</p>
@@ -493,11 +494,19 @@ ${nav(rel, 'resume')}
         <p class="mono r-label">Tools</p><ul class="chips">${resume.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       </div></section>
     </article>
+    <aside class="vortex" aria-labelledby="vortex-title">
+      <h2 class="sr-only" id="vortex-title">The Skill Vortex</h2>
+      <canvas class="vortex-canvas" aria-hidden="true"></canvas>
+      <p class="vortex-cap mono" aria-hidden="true"><span class="hint-mouse">The Skill Vortex · hover a skill</span><span class="hint-touch">The Skill Vortex · tap a skill</span></p>
+      <div class="vortex-tip" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
+      <ul class="sr-only">${vortexSkills.map(([n, d]) => `<li>${esc(n)}: ${esc(d)}</li>`).join('')}</ul>
+      <script type="application/json" id="vortex-data">${JSON.stringify(vortexSkills).replace(/</g, '\\u003c')}</script>
+    </aside>
   </div>
   ${contactStrip(rel)}
 </main>
 ${footer(rel)}
-${scripts(rel, ['site', 'resume'])}
+${scripts(rel, ['site', 'resume', 'vortex'])}
 </body>
 </html>
 `;

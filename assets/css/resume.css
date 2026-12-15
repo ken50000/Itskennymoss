@@ -74,3 +74,34 @@ html.unball-on .r-step.is-shown { opacity: 1; transform: none; }
 /* Until the sheet lands, the résumé's own paper stays invisible, so there's only ever one sheet on screen. */
 html.unball-on:not(.unball-land) .paper { background: transparent; box-shadow: none; }
 html.unball-on:not(.unball-land) .paper::before { opacity: 0; }
+
+/* ---------- The Skill Vortex: a glass helix fed by the résumé ---------- */
+.r-layout { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.r-layout .paper { margin-inline: auto; width: 100%; }
+.vortex { position: relative; height: 640px; margin: calc(-1 * var(--section) + var(--s-4)) 0 var(--section); }
+.vortex-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.vortex-cap { position: absolute; left: 0; right: 0; bottom: -1.6rem; text-align: center; color: var(--muted); }
+.vortex-tip { position: absolute; z-index: 5; max-width: 240px; padding: 0.7rem 0.9rem; border-radius: 14px; pointer-events: none;
+  background: rgb(29 10 32 / 0.92); color: #fff; box-shadow: 0 18px 40px -14px rgb(29 10 32 / 0.6); font-size: 0.88rem; line-height: 1.4;
+  transform: translate(-50%, calc(-100% - 14px)); }
+.vortex-tip strong { display: block; color: var(--sun); font-size: 0.95rem; margin-bottom: 2px; }
+.r-port { position: absolute; z-index: 2; pointer-events: none; }
+/* Ports on the paper's edge: where skills leave the résumé and where they come home. */
+.r-port { width: 26px; height: 46px; border-radius: 13px; background: radial-gradient(circle at 60% 50%, #ff3d8b 0 18%, #2a0c30 40%, #130a26 75%);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.6), inset 0 0 10px rgb(0 0 0 / 0.6), 0 0 22px rgb(255 61 139 / 0.55), 0 6px 14px -4px rgb(29 10 32 / 0.5); }
+.r-port.in { width: 18px; height: 30px; background: radial-gradient(circle at 60% 50%, #ffe14d 0 16%, #2a0c30 42%, #130a26 75%); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5), 0 0 14px rgb(255 225 77 / 0.5); }
+.vortex-on .r-port.out { animation: port 2.2s ease-in-out infinite; }
+@keyframes port { 50% { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.8), inset 0 0 10px rgb(0 0 0 / 0.6), 0 0 34px rgb(255 61 139 / 0.85), 0 6px 14px -4px rgb(29 10 32 / 0.5); } }
+/* Narrow screens: the vortex hangs below the résumé, fed from ports on its bottom edge. */
+.r-port.out { left: calc(50% - 40px); bottom: -23px; width: 46px; height: 26px; }
+.r-port.in { left: calc(50% + 24px); bottom: -15px; width: 30px; height: 18px; }
+@media (min-width: 1180px) {
+  .r-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .r-layout .paper { margin-right: 0; }
+  .vortex { height: 1500px; margin: calc(-1 * var(--s-6)) 0 0; }
+  .vortex-canvas { left: -44px; width: calc(100% + 44px); }
+  .vortex-cap { bottom: auto; top: 1490px; }
+  .r-port.out { left: auto; bottom: auto; right: -14px; top: 128px; width: 26px; height: 46px; }
+  .r-port.in { left: auto; bottom: auto; right: -10px; top: 214px; width: 18px; height: 30px; }
+}
+@media print { .vortex, .r-port { display: none !important; } }

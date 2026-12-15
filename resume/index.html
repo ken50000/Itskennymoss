@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://ken50000.github.io/Itskennymoss/assets/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2250%25%22%20cy%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe14d%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ff7a1a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff1f6b%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2238%22%20width%3D%2264%22%20height%3D%2226%22%20fill%3D%22%231d0a20%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preload" href="../assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.css?v=mxpbxs8x">
-<link rel="stylesheet" href="../assets/css/case.css?v=mxpbxs8x">
-<link rel="stylesheet" href="../assets/css/resume.css?v=mxpbxs8x">
+<link rel="stylesheet" href="../assets/css/main.css?v=mxpc7td8">
+<link rel="stylesheet" href="../assets/css/case.css?v=mxpc7td8">
+<link rel="stylesheet" href="../assets/css/resume.css?v=mxpc7td8">
 <script>document.documentElement.classList.add('js');</script>
 <script>(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='back_forward')return}catch(e){}d.classList.add('unball-on');setTimeout(function(){d.classList.remove('unball-on')},7000)})();</script>
 </head>
@@ -49,8 +49,9 @@
     </div>
     <nav class="container r-jump" aria-label="Résumé sections"><ul><li><a href="#r-high">Highlights</a></li><li><a href="#r-exp">Experience</a></li><li><a href="#r-proj">Projects</a></li><li><a href="#r-edu">Education</a></li><li><a href="#r-skills">Skills</a></li></ul></nav>
   </header>
-  <div class="container">
+  <div class="container r-layout" data-vortex-wrap>
     <article class="paper" data-paper>
+      <span class="r-port out" aria-hidden="true"></span><span class="r-port in" aria-hidden="true"></span>
       <header class="paper-head r-step">
         <div><p class="paper-name">Kennedy Campbell</p><p class="paper-title">UX Designer</p></div>
         <p class="paper-contact"><a href="mailto:campbellkennedy09@gmail.com">campbellkennedy09@gmail.com</a> · <a href="https://www.linkedin.com/in/kennedypcampbell/" rel="noopener">LinkedIn</a> · Rogers, AR</p>
@@ -76,6 +77,14 @@
         <p class="mono r-label">Tools</p><ul class="chips"><li>Figma</li><li>Figma Make</li><li>Adobe Creative Suite</li><li>Miro</li><li>Jira</li><li>Confluence</li><li>HTML / CSS</li><li>GitHub</li><li>Wibey</li></ul>
       </div></section>
     </article>
+    <aside class="vortex" aria-labelledby="vortex-title">
+      <h2 class="sr-only" id="vortex-title">The Skill Vortex</h2>
+      <canvas class="vortex-canvas" aria-hidden="true"></canvas>
+      <p class="vortex-cap mono" aria-hidden="true"><span class="hint-mouse">The Skill Vortex · hover a skill</span><span class="hint-touch">The Skill Vortex · tap a skill</span></p>
+      <div class="vortex-tip" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
+      <ul class="sr-only"><li>UX/UI Design: End-to-end flows and polished interfaces, like the itemizations UI I own on ReimburseMe.</li><li>UX Research: Finding the real need before designing, from competitive analysis to client feedback.</li><li>Interaction Design: States, transitions and feedback that make a flow feel natural.</li><li>Figma: Wireframes, components, prototypes, and visual QA against the file.</li><li>Figma Make: Turning ideas into working prototypes quickly.</li><li>Prototyping: Clickable prototypes to test ideas early, like the Data Hub to Studio concept.</li><li>Accessibility: Designing for everyone; I designed for MSU's ADA accessibility office.</li><li>Design Systems: Tokens, type scales and reusable components, like the system I built for Ani.</li><li>Product Strategy: Connecting design to roadmaps and goals, from my product management internship.</li><li>User Testing: Watching real people use a design, like testing the Missing Receipt Affidavit flow.</li><li>Research Synthesis: Turning notes and feedback into clear insights and next steps.</li><li>Stakeholder Management: Keeping product managers, engineers and leaders aligned through reviews and working sessions.</li><li>HTML/CSS: Enough code to prototype, build, and speak the same language as engineers.</li><li>AI Prototyping: Using AI tools to explore and test ideas fast.</li><li>Responsive Design: Layouts that work just as well on a phone as on a desktop.</li><li>Adobe Creative Suite: Visual and graphic work across the Adobe apps.</li><li>Visual Storytelling: Using visuals and motion to make an idea land.</li><li>Creative Direction: Setting the look and feel, like co-directing graphic design and content strategy on TexStyle.</li></ul>
+      <script type="application/json" id="vortex-data">[["UX/UI Design","End-to-end flows and polished interfaces, like the itemizations UI I own on ReimburseMe."],["UX Research","Finding the real need before designing, from competitive analysis to client feedback."],["Interaction Design","States, transitions and feedback that make a flow feel natural."],["Figma","Wireframes, components, prototypes, and visual QA against the file."],["Figma Make","Turning ideas into working prototypes quickly."],["Prototyping","Clickable prototypes to test ideas early, like the Data Hub to Studio concept."],["Accessibility","Designing for everyone; I designed for MSU's ADA accessibility office."],["Design Systems","Tokens, type scales and reusable components, like the system I built for Ani."],["Product Strategy","Connecting design to roadmaps and goals, from my product management internship."],["User Testing","Watching real people use a design, like testing the Missing Receipt Affidavit flow."],["Research Synthesis","Turning notes and feedback into clear insights and next steps."],["Stakeholder Management","Keeping product managers, engineers and leaders aligned through reviews and working sessions."],["HTML/CSS","Enough code to prototype, build, and speak the same language as engineers."],["AI Prototyping","Using AI tools to explore and test ideas fast."],["Responsive Design","Layouts that work just as well on a phone as on a desktop."],["Adobe Creative Suite","Visual and graphic work across the Adobe apps."],["Visual Storytelling","Using visuals and motion to make an idea land."],["Creative Direction","Setting the look and feel, like co-directing graphic design and content strategy on TexStyle."]]</script>
+    </aside>
   </div>
   <section class="case-contact" id="contact" aria-label="Contact">
   <p>Want to talk about this project? <span class="serif">Say hello.</span></p>
@@ -94,7 +103,8 @@
   </div>
 </footer>
 <div class="grain" aria-hidden="true"></div>
-<script src="../assets/js/site.js?v=mxpbxs8x" defer></script>
-<script src="../assets/js/resume.js?v=mxpbxs8x" defer></script>
+<script src="../assets/js/site.js?v=mxpc7td8" defer></script>
+<script src="../assets/js/resume.js?v=mxpc7td8" defer></script>
+<script src="../assets/js/vortex.js?v=mxpc7td8" defer></script>
 </body>
 </html>
