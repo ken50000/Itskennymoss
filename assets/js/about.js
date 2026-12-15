@@ -1,5 +1,5 @@
-/* About page: spinning decks you can scratch, a beat-driven skyline visualizer,
-   a skating cartoon, and a 3D carousel you can drag, click, or drive from the keyboard. */
+/* About page: spinning decks you can scratch, a beat-driven skyline visualizer, then a scroll story:
+   Kenny on the competition halfpipe, and the studio, where Kennedy's Spotify track plays on the decks. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BPM = 118, beat = 60 / BPM;
@@ -103,24 +103,110 @@
     }
   };
 
-  // ---------- Skater ----------
-  const rider = document.querySelector('.rider');
-  const board = rider?.querySelector('.rider-board');
-  watch(rider?.closest('.pc-card'), 'skate');
+  // ---------- Scenes: scroll progress drives the parallax ----------
+  const scenes = [...document.querySelectorAll('[data-scene]')];
+  scenes.forEach((sc, i) => watch(sc, `scene${i}`));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('is-in'); }), { threshold: 0.12 });
+    scenes.forEach((sc) => io.observe(sc));
+  } else scenes.forEach((sc) => sc.classList.add('is-in'));
+  if (reduce) scenes.forEach((sc) => sc.classList.add('is-in'));
+  const progress = () => {
+    scenes.forEach((sc) => {
+      const r = sc.getBoundingClientRect();
+      const span = Math.max(1, r.height - innerHeight);
+      const p = Math.max(0, Math.min(1, -r.top / span));
+      sc.style.setProperty('--p', reduce ? '0.5' : p.toFixed(4));
+    });
+  };
+  addEventListener('scroll', () => requestAnimationFrame(progress), { passive: true });
+  progress();
+
+  // ---------- Kenny on the halfpipe ----------
+  const rider = document.querySelector('.kenny-skate');
+  const board = rider?.querySelector('.k-board');
   const drawRider = (t) => {
     if (!rider) return;
-    const swing = Math.sin(t * 1.9);
-    const phi = 1.12 * swing; // radians from the bottom of the ramp
-    const R = 160;
-    let x = 200 + R * Math.sin(phi), y = 90 + R * Math.cos(phi);
+    const swing = Math.sin(t * 1.7);
+    const phi = 1.08 * swing; // radians from the bottom of the ramp
+    const R = 350;
+    let x = 500 + R * Math.sin(phi), y = 150 + R * Math.cos(phi);
     let rot = -phi * 180 / Math.PI;
-    // Near the lip: a little air and a grab.
-    const air = Math.max(0, Math.abs(swing) - 0.9) / 0.1;
-    if (air > 0) { y -= air * 26; x -= Math.sign(swing) * air * 6; rot += Math.sign(swing) * air * 30; }
-    rider.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(1.3)`);
-    board?.setAttribute('transform', air > 0 ? `rotate(${(air * 360 * Math.sign(swing)).toFixed(0)} 0 -8)` : '');
+    // Out of the lip: air, a kickflip, and back in.
+    const air = Math.max(0, Math.abs(swing) - 0.86) / 0.14;
+    if (air > 0) { y -= air * 70; x -= Math.sign(swing) * air * 18; rot += Math.sign(swing) * air * 40; }
+    rider.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(2.4)`);
+    if (board) board.setAttribute('transform', air > 0 ? `translate(0 -8) scale(1 ${Math.cos(air * Math.PI * 2).toFixed(3)}) translate(0 8)` : '');
   };
-  if (reduce) rider?.setAttribute("transform", "translate(200 250) scale(1.3)");
+  if (reduce) rider?.setAttribute('transform', 'translate(500 500) scale(2.4)');
+
+  // ---------- The studio: Kennedy's Spotify track on the decks ----------
+  const studio = document.querySelector('[data-studio]');
+  const studioVinyl = document.querySelector('[data-studio-vinyl]');
+  let studioPlaying = false, studioA = 0, studioV = 0;
+  (() => {
+    if (!studio) return;
+    const player = studio.querySelector('[data-player]');
+    const btn = studio.querySelector('[data-player-toggle]');
+    const label = studio.querySelector('[data-player-label]');
+    const status = studio.querySelector('[data-player-status]');
+    const mount = studio.querySelector('[data-spotify-mount]');
+    let ctrl = null, started = false, tried = false, paused = true;
+    const setState = (st) => {
+      player.dataset.state = st;
+      const on = st === 'playing';
+      studioPlaying = on; studio.dataset.playing = on;
+      btn.setAttribute('aria-pressed', on);
+      label.textContent = on ? 'Pause' : (started ? 'Resume' : 'Play my track');
+      status.textContent = on ? 'On air' : st === 'blocked' ? 'Tap play to drop the needle' : st === 'loading' ? 'Cueing up…' : started ? 'Paused' : 'Ready to drop';
+      kick();
+    };
+    btn.addEventListener('click', () => {
+      if (!ctrl) { // The embed's own play button still works if the API hasn't loaded.
+        mount.querySelector('iframe')?.focus();
+        status.textContent = 'Use the play button in the Spotify player';
+        return;
+      }
+      if (!started) { started = true; ctrl.play(); setState('loading'); }
+      else ctrl.togglePlay();
+    });
+    // Load Spotify's official iFrame API and take over the embed.
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      const el = document.createElement('div');
+      mount.replaceChildren(el);
+      IFrameAPI.createController(el, { uri: mount.dataset.uri, width: '100%', height: innerWidth < 760 ? 80 : 152 }, (c) => {
+        ctrl = c;
+        c.addListener('playback_update', (e) => {
+          paused = e.data.isPaused;
+          if (!paused && !e.data.isBuffering) { started = true; setState('playing'); }
+          else if (paused && started && player.dataset.state !== 'blocked') setState('paused');
+        });
+        c.addListener('ready', () => { if (studio.classList.contains('is-in')) tryAuto(); });
+      });
+    };
+    // When the studio comes into view the first time, try to start the track. Browsers usually block
+    // audio until the visitor has clicked something; then the Play button invites them instead.
+    const tryAuto = () => {
+      if (tried || !ctrl) return;
+      tried = true; started = true;
+      setState('loading');
+      try { ctrl.play(); } catch (e) { /* blocked */ }
+      setTimeout(() => { if (paused) { started = false; setState('blocked'); } }, 2200);
+    };
+    if ('IntersectionObserver' in window) {
+      let loaded = false;
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        if (!loaded) {
+          loaded = true;
+          const s = document.createElement('script');
+          s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true;
+          document.head.appendChild(s);
+        }
+        tryAuto();
+      }), { rootMargin: '0px 0px -30% 0px' }).observe(studio);
+    }
+  })();
 
   // ---------- Main loop ----------
   let raf = 0, last = performance.now();
@@ -144,121 +230,16 @@
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.02) busy = true;
       if (!reduce) { drawViz(t); busy = true; }
     }
-    if (!reduce && visible.has('skate')) { drawRider(t); busy = true; }
-    if (carousel.step(dt)) busy = true;
+    if (!reduce && visible.has('scene0')) { drawRider(t); busy = true; }
+    if (studioVinyl && visible.has('scene1')) {
+      studioV += ((studioPlaying ? RPM : 0) - studioV) * Math.min(1, dt * 3);
+      studioA += studioV * dt;
+      studioVinyl.style.setProperty('--a', `${studioA.toFixed(2)}deg`);
+      if (studioPlaying || Math.abs(studioV) > 0.5) busy = true;
+    }
     if (busy && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-
-  // ---------- 3D carousel ----------
-  const carousel = (() => {
-    const root = document.querySelector('[data-pc]');
-    const none = { step: () => false };
-    if (!root) return none;
-    const stageEl = root.querySelector('[data-pc-stage]');
-    const ring = root.querySelector('[data-pc-ring]');
-    const cards = [...root.querySelectorAll('[data-pc-card]')];
-    const tabs = [...root.querySelectorAll('[data-pc-tab]')];
-    const texts = [...root.querySelectorAll('[data-pc-text]')];
-    const N = cards.length, STEP = 360 / N;
-    let ang = 0, target = 0, vel = 0, drag = null, idle = 0, hovering = false, current = -1;
-
-    const front = () => ((Math.round(-ang / STEP) % N) + N) % N;
-    const render = () => {
-      ring.style.setProperty('--ang', `${ang.toFixed(2)}deg`);
-      cards.forEach((c, i) => {
-        const rel = ((i * STEP + ang) % 360 + 540) % 360 - 180; // -180..180, 0 = facing us
-        const f = Math.max(0, Math.cos(rel * Math.PI / 180));
-        c.style.setProperty('--f', f.toFixed(3));
-        c.style.setProperty('--s', (rel / 90).toFixed(3));
-        c.setAttribute('aria-hidden', f < 0.9 ? 'true' : 'false');
-      });
-      const fi = front();
-      if (fi !== current) {
-        current = fi;
-        tabs.forEach((t, i) => { t.setAttribute('aria-selected', i === fi); t.tabIndex = i === fi ? 0 : -1; });
-        texts.forEach((p, i) => { p.hidden = i !== fi; });
-      }
-    };
-    const goTo = (i, { instant = false } = {}) => {
-      // Shortest way round to card i.
-      const want = -i * STEP;
-      let d = ((want - target) % 360 + 540) % 360 - 180;
-      target += d; idle = 0;
-      if (instant || reduce) { ang = target; render(); }
-      kick();
-    };
-    const nudge = (dir) => goTo(front() + dir);
-
-    root.querySelector('[data-pc-prev]').addEventListener('click', () => nudge(-1));
-    root.querySelector('[data-pc-next]').addEventListener('click', () => nudge(1));
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => goTo(i));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault(); nudge(e.key === 'ArrowRight' ? 1 : -1);
-          requestAnimationFrame(() => tabs[front()].focus());
-        }
-      });
-    });
-    stageEl.addEventListener('pointerenter', () => { hovering = true; });
-    stageEl.addEventListener('pointerleave', () => { hovering = false; });
-    root.addEventListener('focusin', () => { hovering = true; });
-    root.addEventListener('focusout', () => { hovering = false; });
-
-    stageEl.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      drag = { x: e.clientX, y: e.clientY, a: ang, moved: 0, lastX: e.clientX, t: performance.now(), card: e.target.closest('[data-pc-card]'), id: e.pointerId, decided: false };
-    });
-    stageEl.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.decided) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        drag.decided = true;
-        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // a vertical swipe scrolls the page
-        stageEl.setPointerCapture(drag.id); stageEl.classList.add('is-dragging');
-      }
-      const per = 360 / Math.max(600, stageEl.clientWidth * 1.4);
-      ang = drag.a + dx * per; target = ang; drag.moved = Math.abs(dx);
-      const t = performance.now();
-      vel = (e.clientX - drag.lastX) * per / Math.max(0.008, (t - drag.t) / 1000);
-      drag.lastX = e.clientX; drag.t = t; idle = 0;
-      render();
-    });
-    const release = () => {
-      if (!drag) return;
-      const wasClick = !drag.decided && drag.card;
-      stageEl.classList.remove('is-dragging');
-      if (wasClick) goTo(+drag.card.dataset.pcCard);
-      else {
-        // Momentum, then settle on the nearest card.
-        const coast = Math.max(-180, Math.min(180, vel * 0.25));
-        target = Math.round((ang + coast) / STEP) * STEP;
-        kick();
-      }
-      drag = null; vel = 0;
-    };
-    stageEl.addEventListener('pointerup', release);
-    stageEl.addEventListener('pointercancel', () => { drag = null; stageEl.classList.remove('is-dragging'); target = Math.round(ang / STEP) * STEP; kick(); });
-
-    watch(root, 'pc');
-    render();
-    return {
-      step(dt) {
-        if (!visible.has('pc') || drag) return !!drag;
-        if (!reduce && !hovering) {
-          idle += dt;
-          if (idle > 4.5) { target -= STEP; idle = 0; } // advance one side every few seconds
-        }
-        const d = target - ang;
-        if (Math.abs(d) < 0.05) { ang = target; render(); return !reduce; }
-        ang += d * Math.min(1, dt * 5);
-        render();
-        return true;
-      },
-    };
-  })();
 
   sizeViz();
   addEventListener('resize', () => { sizeViz(); kick(); });
@@ -266,7 +247,7 @@
   if ('IntersectionObserver' in window) {
     // Restart the loop whenever something comes into view.
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) kick(); });
-    document.querySelectorAll('.dj-scene, [data-pc]').forEach((el) => io.observe(el));
+    document.querySelectorAll('.dj-scene, [data-scene]').forEach((el) => io.observe(el));
   }
   kick();
 })();

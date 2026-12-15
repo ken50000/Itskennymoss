@@ -452,7 +452,7 @@ function resumePage() {
   return `${head({ title: 'Résumé', description: `Résumé of ${site.name}, ${site.role}.`, rel, css: ['case', 'resume'] }).replace('</head>', `<script>${boot}</script>\n</head>`)}
 <body class="resume-page">
 ${nav(rel, 'resume')}
-<div class="unball" aria-hidden="true"><canvas class="unball-canvas"></canvas></div>
+<div class="unball" aria-hidden="true"><div class="unball-bg"></div><canvas class="unball-canvas"></canvas></div>
 <button type="button" class="unball-skip mono">Skip animation</button>
 <main id="main" class="case resume" style="--c:#ffb800;--c2:#ff3d8b;--deep:#9c0f4f;--on:#1d0a20" data-mode="story">
   <header class="case-hero r-hero">

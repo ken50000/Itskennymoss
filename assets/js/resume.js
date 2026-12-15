@@ -16,7 +16,8 @@
   const ctx = canvas?.getContext('2d');
 
   // ---- Paper mesh ----
-  const COLS = 22, ROWS = 28;
+  const COLS = 22;
+  let ROWS = 28;
   let mesh = null;
   function buildMesh() {
     const r = (() => { let s = (Math.random() * 1e9) | 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
@@ -55,7 +56,7 @@
   }
 
   const ease = (t) => 1 - Math.pow(1 - t, 3);
-  const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
   const clamp = (x) => Math.max(0, Math.min(1, x));
 
   // Light comes from the upper left, toward the page.
@@ -63,14 +64,17 @@
 
   function draw(t) {
     // t in ms since start.
-    const sheetH = Math.min(H * 0.8, W * 0.86 * (11 / 8.5));
-    const sheetW = sheetH * (8.5 / 11);
-    const R = sheetH * 0.15;
+    // The sheet opens to exactly where the real résumé sits, so the two become one.
+    const sheetW = target.width, sheetH = target.height;
+    const R = Math.min(W, H) * 0.13;
     // Phases: drop in (0–600), wobble (600–850), unfold (850–2450), settle (2450–2800).
-    const drop = clamp(t / 600), unf = easeIO(clamp((t - 850) / 1600)), iron = ease(clamp((t - 1350) / 1400));
+    const drop = clamp(t / 600), unf = easeSine(clamp((t - 800) / 1600)), iron = easeSine(clamp((t - 1000) / 1450));
     const bounce = drop < 1 ? (1 - ease(drop)) : 0;
     const wob = t > 600 && t < 1000 ? Math.sin((t - 600) / 400 * Math.PI * 3) * (1 - (t - 600) / 400) : 0;
-    const cx = W / 2, cy = H / 2 - bounce * H * 0.6 + (drop < 1 ? Math.sin(drop * Math.PI) * -20 : 0);
+    const bx0 = W / 2, by0 = H / 2 - bounce * H * 0.6 + (drop < 1 ? Math.sin(drop * Math.PI) * -20 : 0);
+    const tx = target.left + sheetW / 2, ty = target.top + sheetH / 2;
+    const cx = bx0 + (tx - bx0) * unf, cy = by0 + (ty - by0) * unf;
+    if (bg) bg.style.opacity = (1 - easeSine(clamp((unf - 0.35) / 0.55))).toFixed(3);
     const rotY = (1 - unf) * 2.2 + t / 1000 * (1 - unf) * 0.8 + wob * 0.15;
     const rotX = (1 - unf) * 0.7 + wob * 0.1;
     const squash = drop > 0.82 && drop < 1 ? 1 - Math.sin((drop - 0.82) / 0.18 * Math.PI) * 0.12 : 1;
@@ -97,10 +101,10 @@
 
     ctx.clearRect(0, 0, W, H);
     // Soft contact shadow on the "table".
-    const shW = (R * 1.3) + (sheetW * 0.55 - R * 1.3) * unf, ground = H / 2 + R * 1.1 + (sheetH * 0.5 - R * 1.1) * unf;
+    const shW = (R * 1.3) * (1 - unf), ground = by0 + R * 1.1;
     const lift = bounce;
     ctx.save();
-    ctx.globalAlpha = (0.32 - lift * 0.25) * (1 - unf * 0.4);
+    ctx.globalAlpha = Math.max(0, (0.32 - lift * 0.25) * (1 - unf * 1.6));
     ctx.fillStyle = '#6e1257';
     ctx.filter = 'blur(18px)';
     ctx.beginPath(); ctx.ellipse(W / 2, ground + 10, shW * (1 - lift * 0.5), 18 + unf * 30, 0, 0, Math.PI * 2); ctx.fill();
@@ -121,29 +125,11 @@
       const back = nz > 0; // facing away: the paper's other side, a touch darker
       const dot = Math.abs(nx * L[0] + ny * L[1] + nz * L[2]);
       let li = 0.6 + 0.45 * Math.pow(dot, 1.3) - (back ? 0.06 : 0);
-      li = Math.min(1.02, li + iron * unf * (1 - li) * 0.85); // flattening evens the light
+      li = Math.min(1, li + iron * unf * (1 - li)); // flattening evens the light
       const rC = Math.min(255, Math.round(255 * li)), gC = Math.min(255, Math.round(250 * li)), bC = Math.min(255, Math.round(242 * li - (1 - li) * 30));
       const col = `rgb(${rC},${gC},${bC})`;
       ctx.fillStyle = col; ctx.strokeStyle = col;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(qx, qy); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    // As it flattens, faint lines of type appear, like the résumé showing through.
-    if (unf > 0.8) {
-      const k = (unf - 0.8) / 0.2;
-      const x0 = P[0], y0 = P[1], x1 = P[COLS * 3], yB = P[(ROWS * (COLS + 1)) * 3 + 1];
-      const w = x1 - x0, hh = yB - y0;
-      ctx.globalAlpha = 0.5 * k; ctx.fillStyle = '#1d0a20';
-      ctx.fillRect(x0 + w * 0.08, y0 + hh * 0.06, w * 0.42, hh * 0.03);
-      ctx.fillStyle = '#9c0f4f'; ctx.fillRect(x0 + w * 0.08, y0 + hh * 0.105, w * 0.2, hh * 0.015);
-      ctx.fillStyle = '#1d0a20'; ctx.fillRect(x0 + w * 0.08, y0 + hh * 0.145, w * 0.84, 1.5);
-      const r2 = (() => { let q = 7; return () => ((q = (q * 1664525 + 1013904223) >>> 0) / 4294967296); })();
-      ctx.globalAlpha = 0.22 * k;
-      for (let y = 0.18; y < 0.94; y += 0.028) {
-        if (r2() < 0.12) { y += 0.02; ctx.fillStyle = '#9c0f4f'; ctx.fillRect(x0 + w * 0.08, y0 + hh * y, w * 0.14, hh * 0.008); continue; }
-        ctx.fillStyle = '#1d0a20';
-        ctx.fillRect(x0 + w * 0.3, y0 + hh * y, w * (0.35 + r2() * 0.27), hh * 0.009);
-      }
-      ctx.globalAlpha = 1;
     }
     // Once flat, the sunrise stripe of the real résumé shows up on the sheet's top edge.
     if (unf > 0.92) {
@@ -157,36 +143,56 @@
     }
   }
 
-  // ---- Reveal ----
-  let revealed = false;
-  function reveal() {
+  // ---- One continuous timeline ----
+  // drop (0–600) → unfold toward the résumé's spot (800–2500) → as it flattens, the sheet dissolves
+  // into the real résumé underneath while the name, title and sections write in (2150–3100).
+  const bg = document.querySelector('.unball-bg');
+  let target = { left: 0, top: 0, width: 600, height: 800 };
+  let revealed = false, raf = 0, t0 = 0, timers = [];
+  const FADE0 = 2420, FADE1 = 2900, DUR = 2950;
+  function showSteps(delay0) {
+    steps.forEach((el, i) => timers.push(setTimeout(() => el.classList.add('is-shown'), delay0 + i * 120)));
+  }
+  function finish() {
     if (revealed) return; revealed = true;
-    root.classList.add('unball-out');
-    root.classList.remove('unball-on');
-    steps.forEach((el, i) => setTimeout(() => el.classList.add('is-shown'), 120 + i * 140));
-    setTimeout(() => { root.classList.remove('unball-out'); steps.forEach((el) => el.classList.remove('is-shown')); }, 900 + steps.length * 140 + 900);
+    cancelAnimationFrame(raf);
+    root.classList.add('unball-done', 'unball-land');
+    steps.forEach((el) => el.classList.add('is-shown'));
+    setTimeout(() => {
+      root.classList.remove('unball-on', 'unball-done', 'unball-land');
+      steps.forEach((el) => el.classList.remove('is-shown'));
+      if (canvas) canvas.style.opacity = ''; if (bg) bg.style.opacity = '';
+    }, 700);
     removeEventListener('keydown', onKey); removeEventListener('wheel', skip); removeEventListener('touchmove', skip);
   }
-
-  let raf = 0, t0 = 0;
-  const DUR = 2850;
+  let stepped = false;
   function frame(now) {
     if (!t0) t0 = now;
     const t = now - t0;
     draw(Math.min(t, DUR));
-    if (t < DUR && !revealed) raf = requestAnimationFrame(frame);
-    else reveal();
+    if (t >= FADE0 && !stepped) { stepped = true; root.classList.add('unball-land'); showSteps(0); }
+    canvas.style.opacity = (1 - clamp((t - FADE0) / (FADE1 - FADE0))).toFixed(3);
+    if (t < DUR + 500) raf = requestAnimationFrame(frame);
+    else finish();
   }
-  function skip() { cancelAnimationFrame(raf); reveal(); }
+  function skip() { timers.forEach(clearTimeout); finish(); }
   function onKey(e) { if (e.key === 'Tab' || e.key === 'Shift') return; skip(); }
 
   function play() {
-    if (!ctx || reduce) { reveal(); return; }
-    revealed = false; t0 = 0;
-    root.classList.remove('unball-out');
+    if (!ctx || reduce) { finish(); return; }
+    revealed = false; stepped = false; t0 = 0; timers.forEach(clearTimeout); timers = [];
+    root.classList.remove('unball-done', 'unball-land');
     root.classList.add('unball-on');
     steps.forEach((el) => el.classList.remove('is-shown'));
-    buildMesh(); size();
+    scrollTo(0, 0);
+    size();
+    const paper = document.querySelector('[data-paper]');
+    const r = paper.getBoundingClientRect();
+    // Only the part of the résumé on screen needs a sheet; the rest of it continues below the fold.
+    target = { left: r.left, top: r.top, width: r.width, height: Math.max(200, Math.min(r.height, innerHeight - r.top + 40)) };
+    ROWS = Math.max(12, Math.min(80, Math.round(COLS * r.height / r.width)));
+    buildMesh();
+    canvas.style.opacity = '1'; if (bg) bg.style.opacity = '1';
     addEventListener('keydown', onKey); addEventListener('wheel', skip, { passive: true }); addEventListener('touchmove', skip, { passive: true });
     raf = requestAnimationFrame(frame);
   }
@@ -194,7 +200,7 @@
   skipBtn?.addEventListener('click', skip);
   canvas?.addEventListener('pointerdown', skip);
   addEventListener('resize', () => { if (root.classList.contains('unball-on')) size(); });
-  replayBtn?.addEventListener('click', () => { scrollTo({ top: 0 }); play(); skipBtn?.focus(); });
+  replayBtn?.addEventListener('click', () => { play(); skipBtn?.focus(); });
 
   if (root.classList.contains('unball-on')) play();
 })();

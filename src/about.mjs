@@ -30,129 +30,145 @@ function skyline(seed, { h = 260, min = 60, max = 230, w = 1600, fill, win }) {
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="${fill}">${rects}</g>${win ? `<g class="wins" fill="${win}">${wins}</g>` : ''}</svg>`;
 }
 
-// A cartoon Kennedy, drawn from her photos: locs up in two puffs with lighter tips, big smile,
-// nose ring, gold chain, black tee, baggy denim shorts. Feet at (0,0), up is -y.
-const rider = `
-<g class="rider-body" stroke="#1d0a20" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-  <g class="rider-board">
-    <path d="M-30 -9 Q-33 -15 -27 -13 L27 -13 Q33 -15 30 -9 Q28 -6 24 -6 L-24 -6 Q-28 -6 -30 -9Z" fill="#ff3d8b"/>
-    <path d="M-22 -10.5 H22" stroke="#ffe14d" stroke-width="1.6" stroke-dasharray="3 3"/>
-    <circle cx="-17" cy="-2.6" r="3.6" fill="#ffe14d"/><circle cx="17" cy="-2.6" r="3.6" fill="#ffe14d"/>
-  </g>
-  <path d="M-12 -15 L-14 -29" stroke-width="8.5"/><path d="M-12 -15 L-14 -29" stroke="#8a5636" stroke-width="5.5"/>
-  <path d="M11 -15 L10 -29" stroke-width="8.5"/><path d="M11 -15 L10 -29" stroke="#8a5636" stroke-width="5.5"/>
-  <path d="M-19 -13.5 Q-19 -19 -12 -19 Q-5 -19 -5 -14 Z" fill="#1d1a22"/><path d="M-19 -13.6 H-5" stroke="#fff" stroke-width="1.6"/>
-  <path d="M4 -13.5 Q4 -19 11 -19 Q18 -19 18 -14 Z" fill="#1d1a22"/><path d="M4 -13.6 H18" stroke="#fff" stroke-width="1.6"/>
-  <path d="M-15 -47 L15 -47 L19 -27 L3 -25 L0 -34 L-3 -25 L-19 -27 Z" fill="#8fb6dc"/>
-  <path d="M-10 -40 v8 M10 -40 v8" stroke="#6f97c0" stroke-width="1.4"/>
-  <path d="M-15 -45 L15 -45 L14 -68 Q0 -73 -14 -68 Z" fill="#1d1a22"/>
-  <path d="M-6 -58 l3 -4 l3 4 l3 -4 l3 4" stroke="#fff" stroke-width="1.4" fill="none"/>
-  <path d="M-14 -66 L-27 -58 L-38 -63" stroke-width="8"/><path d="M-14 -66 L-27 -58 L-38 -63" stroke="#8a5636" stroke-width="5"/>
-  <path d="M-15 -67 L-20 -60" stroke="#1d1a22" stroke-width="7"/>
-  <path d="M14 -66 L27 -74 L33 -86" stroke-width="8"/><path d="M14 -66 L27 -74 L33 -86" stroke="#8a5636" stroke-width="5"/>
-  <path d="M15 -67 L20 -71" stroke="#1d1a22" stroke-width="7"/>
-  <rect x="-3.5" y="-74" width="7" height="7" fill="#8a5636" stroke="none"/>
-  <path d="M-6 -68 Q0 -61 6 -68" stroke="#ffcf3d" stroke-width="1.6" fill="none"/><circle cx="0" cy="-63" r="1.3" fill="#ffcf3d" stroke="none"/>
-  <g class="locs" fill="none" stroke-width="4">
-    <path d="M-9 -93 Q-20 -92 -22 -80"/><path d="M-9 -93 Q-17 -100 -24 -94"/><path d="M-9 -93 Q-12 -104 -20 -106"/>
-    <path d="M9 -93 Q20 -92 22 -80"/><path d="M9 -93 Q17 -100 24 -94"/><path d="M9 -93 Q12 -104 20 -106"/>
-    <path d="M-10 -86 Q-14 -78 -13 -70"/><path d="M10 -86 Q14 -78 13 -70"/>
-  </g>
-  <g class="locs-fill" fill="none" stroke-width="2.4" stroke="#4a2a18">
-    <path d="M-9 -93 Q-20 -92 -22 -80"/><path d="M-9 -93 Q-17 -100 -24 -94"/><path d="M-9 -93 Q-12 -104 -20 -106"/>
-    <path d="M9 -93 Q20 -92 22 -80"/><path d="M9 -93 Q17 -100 24 -94"/><path d="M9 -93 Q12 -104 20 -106"/>
-    <path d="M-10 -86 Q-14 -78 -13 -70"/><path d="M10 -86 Q14 -78 13 -70"/>
-  </g>
-  <g fill="#c48a52" stroke="none"><circle cx="-22" cy="-80" r="2"/><circle cx="-24" cy="-94" r="2"/><circle cx="-20" cy="-106" r="2"/><circle cx="22" cy="-80" r="2"/><circle cx="24" cy="-94" r="2"/><circle cx="20" cy="-106" r="2"/><circle cx="-13" cy="-70" r="1.8"/><circle cx="13" cy="-70" r="1.8"/></g>
-  <circle cx="0" cy="-82" r="12" fill="#8a5636"/>
-  <path d="M-11 -86 Q0 -98 11 -86 Q6 -91 0 -91 Q-6 -91 -11 -86Z" fill="#3a2014"/>
-  <circle cx="-9" cy="-93" r="5.5" fill="#3a2014"/><circle cx="9" cy="-93" r="5.5" fill="#3a2014"/>
+// A cartoon Kennedy ("Kenny"), drawn from her photos: honey-blonde locs up in two puffs, big smile,
+// nose ring, gold chain, black tee. Feet at (0,0), up is -y. Same head and hair in every scene.
+const HAIR = { root: '#8a5a24', mid: '#c9923f', tip: '#f2cd7e' };
+const SKIN = '#8a5636';
+function kennyHead() {
+  const locs = ['M-9 -93 Q-20 -92 -23 -79', 'M-9 -93 Q-18 -101 -25 -95', 'M-9 -93 Q-12 -105 -21 -107', 'M-8 -94 Q-4 -106 -9 -111',
+    'M9 -93 Q20 -92 23 -79', 'M9 -93 Q18 -101 25 -95', 'M9 -93 Q12 -105 21 -107', 'M8 -94 Q4 -106 9 -111',
+    'M-10 -86 Q-15 -78 -14 -69', 'M10 -86 Q15 -78 14 -69'];
+  const tips = [[-23, -79], [-25, -95], [-21, -107], [-9, -111], [23, -79], [25, -95], [21, -107], [9, -111], [-14, -69], [14, -69]];
+  return `
+  <g fill="none" stroke-width="4.6">${locs.map((d) => `<path d="${d}"/>`).join('')}</g>
+  <g fill="none" stroke-width="2.8" stroke="${HAIR.mid}">${locs.map((d) => `<path d="${d}"/>`).join('')}</g>
+  <g fill="${HAIR.tip}" stroke="none">${tips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3"/>`).join('')}</g>
+  <circle cx="0" cy="-82" r="12" fill="${SKIN}"/>
+  <path d="M-11.5 -85 Q0 -99 11.5 -85 Q6 -91 0 -91 Q-6 -91 -11.5 -85Z" fill="${HAIR.root}"/>
+  <circle cx="-9" cy="-93" r="6" fill="${HAIR.mid}"/><circle cx="9" cy="-93" r="6" fill="${HAIR.mid}"/>
+  <path d="M-12 -94 q3 -3 6 -1 M6 -95 q3 -2 6 1" stroke="${HAIR.tip}" stroke-width="1.4" fill="none"/>
   <path d="M-7 -84 q2.5 -2.5 5 0 M2 -84 q2.5 -2.5 5 0" fill="none" stroke-width="1.8"/>
   <path d="M-6 -78.5 Q0 -77 6 -78.5 Q4 -72 0 -72 Q-4 -72 -6 -78.5Z" fill="#fff" stroke-width="1.6"/>
   <circle cx="1.8" cy="-80.2" r="1" fill="none" stroke="#ffcf3d" stroke-width="0.9"/>
-  <ellipse cx="-8" cy="-79" rx="2.6" ry="1.6" fill="#ff6b8b" opacity="0.45" stroke="none"/><ellipse cx="8" cy="-79" rx="2.6" ry="1.6" fill="#ff6b8b" opacity="0.45" stroke="none"/>
+  <ellipse cx="-8" cy="-79" rx="2.6" ry="1.6" fill="#ff6b8b" opacity="0.45" stroke="none"/><ellipse cx="8" cy="-79" rx="2.6" ry="1.6" fill="#ff6b8b" opacity="0.45" stroke="none"/>`;
+}
+const chain = `<path d="M-6 -68 Q0 -61 6 -68" stroke="#ffcf3d" stroke-width="1.6" fill="none"/><circle cx="0" cy="-63" r="1.3" fill="#ffcf3d" stroke="none"/>`;
+const tee = `<path d="M-15 -45 L15 -45 L14 -68 Q0 -73 -14 -68 Z" fill="#1d1a22"/><path d="M-7 -57 h14" stroke="#ff3d8b" stroke-width="2.2"/><path d="M-5 -52 h10" stroke="#ffe14d" stroke-width="1.6"/>`;
+const limb = (d, w = 8) => `<path d="${d}" stroke-width="${w}"/><path d="${d}" stroke="${SKIN}" stroke-width="${w - 3}"/>`;
+
+// Skating: board, legs, balance arms.
+const kennySkate = `
+<g stroke="#1d0a20" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <g class="k-board">
+    <path d="M-31 -9 Q-34 -15 -28 -13 L28 -13 Q34 -15 31 -9 Q29 -6 25 -6 L-25 -6 Q-29 -6 -31 -9Z" fill="#ff3d8b"/>
+    <path d="M-22 -10.5 H22" stroke="#ffe14d" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <circle cx="-17" cy="-2.6" r="3.6" fill="#ffe14d"/><circle cx="17" cy="-2.6" r="3.6" fill="#ffe14d"/>
+  </g>
+  <g class="k-body">
+    ${limb('M-12 -15 L-14 -29', 8.5)}${limb('M11 -15 L10 -29', 8.5)}
+    <path d="M-19 -13.5 Q-19 -19 -12 -19 Q-5 -19 -5 -14 Z" fill="#1d1a22"/><path d="M-19 -13.6 H-5" stroke="#fff" stroke-width="1.6"/>
+    <path d="M4 -13.5 Q4 -19 11 -19 Q18 -19 18 -14 Z" fill="#1d1a22"/><path d="M4 -13.6 H18" stroke="#fff" stroke-width="1.6"/>
+    <path d="M-15 -47 L15 -47 L19 -27 L3 -25 L0 -34 L-3 -25 L-19 -27 Z" fill="#8fb6dc"/>
+    ${tee}
+    ${limb('M-14 -66 L-27 -58 L-38 -63')}<path d="M-15 -67 L-20 -60" stroke="#1d1a22" stroke-width="7"/>
+    ${limb('M14 -66 L27 -74 L33 -86')}<path d="M15 -67 L20 -71" stroke="#1d1a22" stroke-width="7"/>
+    <rect x="-3.5" y="-74" width="7" height="7" fill="${SKIN}" stroke="none"/>${chain}
+    ${kennyHead()}
+  </g>
 </g>`;
 
-const skateScene = `
-<svg class="pc-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="pc-skate-t">
-  <title id="pc-skate-t">Cartoon Kennedy skating back and forth on a halfpipe at sunrise</title>
+// DJing: upper body behind the decks, headphones on, one hand on the record, one on the mixer.
+const kennyDJ = `
+<g stroke="#1d0a20" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  ${tee}
+  ${limb('M-14 -66 L-26 -50 L-36 -44')}<path d="M-15 -67 L-20 -58" stroke="#1d1a22" stroke-width="7"/>
+  <g class="k-arm">${limb('M14 -66 L26 -52 L36 -47')}<path d="M15 -67 L20 -59" stroke="#1d1a22" stroke-width="7"/></g>
+  <rect x="-3.5" y="-74" width="7" height="7" fill="${SKIN}" stroke="none"/>${chain}
+  <g class="k-head">${kennyHead()}
+    <path d="M-13 -84 Q-14 -101 0 -102 Q14 -101 13 -84" fill="none" stroke="#1d0a20" stroke-width="3.2"/>
+    <rect x="-17" y="-89" width="7" height="12" rx="3" fill="#ff3d8b"/><rect x="10" y="-89" width="7" height="12" rx="3" fill="#ff3d8b"/>
+  </g>
+</g>`;
+
+const crowd = (() => {
+  // Rows of fans in the stands, some with sunrise-colored signs.
+  let s = 11; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const cols = ['#ff3d8b', '#ffe14d', '#ff7a1a', '#d4148f', '#fff6ec'];
+  let out = '';
+  for (let row = 0; row < 4; row++) {
+    const y = 120 + row * 46;
+    for (let x = 10 + (row % 2) * 16; x < 1600; x += 30 + r() * 8) {
+      out += `<circle cx="${x.toFixed(0)}" cy="${(y - 14 + r() * 4).toFixed(0)}" r="9"/><rect x="${(x - 11).toFixed(0)}" y="${(y - 4).toFixed(0)}" width="22" height="24" rx="8"/>`;
+      if (r() > 0.9) out += `<rect class="sign" x="${(x - 16).toFixed(0)}" y="${(y - 46).toFixed(0)}" width="32" height="20" rx="3" fill="${cols[(r() * cols.length) | 0]}"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 1600 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect y="60" width="1600" height="260" fill="#5a1050"/>
+    ${[0, 1, 2, 3].map((i) => `<rect y="${98 + i * 46}" width="1600" height="6" fill="#3a0f3f"/>`).join('')}
+    <g fill="#2a0c30">${out}</g></svg>`;
+})();
+
+const halfpipe = `
+<svg class="hp" viewBox="0 0 1000 520" role="img" aria-labelledby="hp-t">
+  <title id="hp-t">Cartoon Kennedy, with honey-blonde locs, skating a competition halfpipe covered in sponsor banners</title>
   <defs>
-    <linearGradient id="sk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d8b"/><stop offset=".55" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffe14d"/></linearGradient>
-    <linearGradient id="sk-ramp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f3a77a"/></linearGradient>
-    <linearGradient id="sk-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a2357" stop-opacity=".35"/><stop offset=".5" stop-color="#7a2357" stop-opacity="0"/><stop offset="1" stop-color="#7a2357" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="hp-ramp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1e2"/><stop offset="1" stop-color="#f5b088"/></linearGradient>
+    <linearGradient id="hp-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a2357" stop-opacity=".35"/><stop offset=".5" stop-color="#7a2357" stop-opacity="0"/><stop offset="1" stop-color="#7a2357" stop-opacity=".35"/></linearGradient>
+    <path id="hp-arc" d="M150 150 A350 350 0 0 0 850 150"/>
   </defs>
-  <rect width="400" height="300" fill="url(#sk-sky)"/>
-  <circle cx="300" cy="96" r="44" fill="#fff3a8" opacity=".9"/>
-  <g fill="#b0105f" opacity=".55"><path d="M0 150 Q30 120 60 140 Q90 110 120 138 Q150 118 170 150 V300 H0Z"/><path d="M250 150 Q280 122 310 142 Q340 116 372 140 Q390 130 400 140 V300 H250Z"/></g>
-  <g stroke="#6e1257" stroke-width="2" opacity=".6"><path d="M0 170 H400"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 20} 170 V196"/>`).join('')}<path d="M0 196 H400"/></g>
-  <path d="M10 60 H40 V90 A160 160 0 0 0 360 90 V60 H390 V300 H10Z" fill="url(#sk-ramp)" stroke="#1d0a20" stroke-width="3"/>
-  <path d="M40 90 A160 160 0 0 0 360 90" fill="none" stroke="url(#sk-shade)" stroke-width="40" opacity=".6"/>
-  <path d="M72 200 l14 6 M300 214 l16 -4 M170 246 l20 2" stroke="#d9805a" stroke-width="2" stroke-linecap="round"/>
-  <path d="M10 58 H44 M356 58 H390" stroke="#1d0a20" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="40" cy="90" r="4.5" fill="#d8dbe2" stroke="#1d0a20" stroke-width="2"/><circle cx="360" cy="90" r="4.5" fill="#d8dbe2" stroke="#1d0a20" stroke-width="2"/>
-  <text x="200" y="285" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="20" fill="#d9805a" opacity=".7" letter-spacing="2">SINCE 2021</text>
-  <g class="rider" transform="translate(200 250)">${rider}</g>
+  <path d="M40 120 H150 V150 A350 350 0 0 0 850 150 V120 H960 V520 H40Z" fill="url(#hp-ramp)" stroke="#1d0a20" stroke-width="5"/>
+  <path d="M150 150 A350 350 0 0 0 850 150" fill="none" stroke="url(#hp-shade)" stroke-width="90" opacity=".55"/>
+  <text font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" letter-spacing="3" fill="#d4148f" opacity=".85" dy="44">
+    <textPath href="#hp-arc" startOffset="50%" text-anchor="middle">PLUS SKATEBOARDING — SPONSORED</textPath>
+  </text>
+  <g class="hp-banner"><rect x="60" y="300" width="300" height="70" rx="6" fill="#1d0a20"/><text x="210" y="345" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#ffe14d" letter-spacing="1">PLUS SKATEBOARDING</text></g>
+  <g class="hp-banner"><rect x="640" y="300" width="300" height="70" rx="6" fill="#ff3d8b"/><text x="790" y="345" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#fff" letter-spacing="2">SPONSORED</text></g>
+  <path d="M40 118 H156 M844 118 H960" stroke="#1d0a20" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="150" cy="150" r="9" fill="#d8dbe2" stroke="#1d0a20" stroke-width="4"/><circle cx="850" cy="150" r="9" fill="#d8dbe2" stroke="#1d0a20" stroke-width="4"/>
+  <g class="kenny-skate" transform="translate(500 500) scale(2.4)">${kennySkate}</g>
 </svg>`;
 
-const micScene = `
-<svg class="pc-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="pc-mic-t">
-  <title id="pc-mic-t">A glossy microphone in a spotlight with sound waves and records floating around it</title>
-  <defs>
-    <radialGradient id="mc-bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#ff6fae"/><stop offset=".55" stop-color="#d4148f"/><stop offset="1" stop-color="#3a0f3f"/></radialGradient>
-    <linearGradient id="mc-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
-    <radialGradient id="mc-head" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d9dde5"/><stop offset=".75" stop-color="#7d8494"/><stop offset="1" stop-color="#3d4250"/></radialGradient>
-    <linearGradient id="mc-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1b22"/><stop offset=".35" stop-color="#5a5f6e"/><stop offset=".5" stop-color="#c8ccd6"/><stop offset=".65" stop-color="#4a4f5c"/><stop offset="1" stop-color="#15151b"/></linearGradient>
-    <linearGradient id="mc-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4b00"/><stop offset=".45" stop-color="#ffe14d"/><stop offset="1" stop-color="#b86a00"/></linearGradient>
-    <pattern id="mc-mesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H6M0 0V6" stroke="#2a2d36" stroke-width=".9" opacity=".55"/></pattern>
-    <clipPath id="mc-clip"><circle cx="0" cy="0" r="44"/></clipPath>
-  </defs>
-  <rect width="400" height="300" fill="url(#mc-bg)"/>
-  <path d="M170 0 H230 L330 300 H70Z" fill="url(#mc-beam)" class="mc-beam"/>
-  <g class="mc-waves" fill="none" stroke="#ffe14d" stroke-width="3" stroke-linecap="round">
-    <path d="M118 92 Q100 120 118 148"/><path d="M96 78 Q70 120 96 162"/><path d="M74 64 Q40 120 74 176"/>
-    <path d="M282 92 Q300 120 282 148"/><path d="M304 78 Q330 120 304 162"/><path d="M326 64 Q360 120 326 176"/>
+const trophy = `
+<svg viewBox="0 0 200 300" role="img" aria-labelledby="tr-t"><title id="tr-t">A gold trophy on a podium</title>
+  <defs><linearGradient id="tr-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a86a00"/><stop offset=".35" stop-color="#ffe14d"/><stop offset=".55" stop-color="#fff6c8"/><stop offset=".8" stop-color="#ffb800"/><stop offset="1" stop-color="#8a4b00"/></linearGradient></defs>
+  <g stroke="#1d0a20" stroke-width="4" stroke-linejoin="round">
+    <path d="M60 30 H140 V70 Q140 120 100 128 Q60 120 60 70Z" fill="url(#tr-g)"/>
+    <path d="M60 44 H36 Q30 80 64 92 M140 44 H164 Q170 80 136 92" fill="none"/>
+    <rect x="90" y="128" width="20" height="30" fill="url(#tr-g)"/>
+    <rect x="66" y="158" width="68" height="20" rx="4" fill="url(#tr-g)"/>
+    <rect x="20" y="186" width="160" height="110" rx="6" fill="#d4148f"/>
   </g>
-  <g class="mc-orbit"><g class="mc-rec" transform="translate(70 230)"><circle r="22" fill="#141418"/><circle r="15" fill="none" stroke="#2c2c34" stroke-width="1"/><circle r="8" fill="#ffb800"/><circle r="1.6" fill="#141418"/></g>
-  <g class="mc-rec" transform="translate(335 215)"><circle r="16" fill="#141418"/><circle r="10" fill="none" stroke="#2c2c34" stroke-width="1"/><circle r="6" fill="#ff3d8b"/><circle r="1.4" fill="#141418"/></g></g>
-  <g class="mc-notes" fill="#fff" font-family="serif" font-size="28">
-    <text x="60" y="70">♪</text><text x="320" y="60">♫</text><text x="300" y="150" font-size="20">♪</text><text x="96" y="186" font-size="18">♫</text>
-  </g>
-  <g class="mc-mic" transform="translate(200 112) rotate(-14)">
-    <path d="M-16 50 L-10 150 Q0 158 10 150 L16 50Z" fill="url(#mc-body)" stroke="#0d0d12" stroke-width="2"/>
-    <rect x="-24" y="34" width="48" height="18" rx="5" fill="url(#mc-gold)" stroke="#5a3000" stroke-width="1.5"/>
-    <circle r="44" fill="url(#mc-head)" stroke="#2a2d36" stroke-width="2"/>
-    <g clip-path="url(#mc-clip)"><rect x="-44" y="-44" width="88" height="88" fill="url(#mc-mesh)"/></g>
-    <path d="M-44 0 H44" stroke="#2a2d36" stroke-width="2" opacity=".6"/>
-    <ellipse cx="-16" cy="-20" rx="12" ry="8" fill="#fff" opacity=".7" transform="rotate(-30 -16 -20)"/>
-  </g>
-  <g class="mc-eq" fill="#ffe14d">${Array.from({ length: 16 }, (_, i) => `<rect x="${92 + i * 14}" y="262" width="9" height="30" rx="2" style="--i:${i}"/>`).join('')}</g>
+  <text x="100" y="262" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="64" fill="#ffe14d">1</text>
+  <path class="tr-shine" d="M78 40 L86 40 L76 100 L70 96Z" fill="#fff" opacity=".7"/>
 </svg>`;
 
-const creativeScene = `
-<svg class="pc-art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="pc-cr-t">
-  <title id="pc-cr-t">Floating design objects: a pen-tool curve with handles, type specimens, color swatches and abstract shapes</title>
-  <defs>
-    <linearGradient id="cr-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset=".5" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
-    <pattern id="cr-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1d0a20" stroke-opacity=".12" stroke-width="1"/></pattern>
-  </defs>
-  <rect width="400" height="300" fill="url(#cr-bg)"/><rect width="400" height="300" fill="url(#cr-grid)"/>
-  <g class="cr-f f1"><rect x="34" y="34" width="150" height="104" rx="8" fill="#fff6ec" stroke="#1d0a20" stroke-width="2.5"/>
-    <text x="44" y="30" font-family="JetBrains Mono, monospace" font-size="10" fill="#1d0a20">Frame · kennedy.fig</text>
-    <text x="52" y="110" font-family="Instrument Serif, serif" font-style="italic" font-size="64" fill="#d4148f">Aa</text>
-    <text x="126" y="72" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="30" fill="#1d0a20">Kc</text>
-    <path d="M126 92 h44 M126 102 h32 M126 112 h40" stroke="#1d0a20" stroke-width="3" stroke-linecap="round" opacity=".35"/></g>
-  <g class="cr-f f2" fill="none" stroke="#1d0a20" stroke-width="3">
-    <path d="M214 214 C 240 120, 330 250, 364 140" stroke="#130a26"/>
-    <path d="M214 214 L240 120 M364 140 L330 250" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <rect x="208" y="208" width="12" height="12" fill="#fff"/><rect x="358" y="134" width="12" height="12" fill="#fff"/>
-    <circle cx="240" cy="120" r="5" fill="#ff3d8b"/><circle cx="330" cy="250" r="5" fill="#ff3d8b"/></g>
-  <g class="cr-f f3">${['#ffe14d', '#ffb800', '#ff7a1a', '#ff6b5b', '#ff3d8b', '#d4148f'].map((c, i) => `<rect x="${226 + i * 26}" y="34" width="22" height="44" rx="5" fill="${c}" stroke="#1d0a20" stroke-width="2"/>`).join('')}</g>
-  <g class="cr-f f4"><circle cx="86" cy="220" r="40" fill="#d4148f" stroke="#1d0a20" stroke-width="2.5"/><circle cx="86" cy="220" r="40" fill="none" stroke="#ffe14d" stroke-width="2" stroke-dasharray="2 6" transform="translate(10 -8)"/></g>
-  <g class="cr-f f5"><path d="M150 268 l26 -46 l26 46z" fill="#ffe14d" stroke="#1d0a20" stroke-width="2.5"/></g>
-  <g class="cr-f f6"><path d="M330 100 l6 18 l18 6 l-18 6 l-6 18 l-6 -18 l-18 -6 l18 -6z" fill="#fff" stroke="#1d0a20" stroke-width="2"/></g>
-  <g class="cr-f f7"><path d="M174 170 l0 30 l8 -8 l6 14 l6 -3 l-6 -13 l11 0z" fill="#130a26" stroke="#fff" stroke-width="1.5"/></g>
-  <path class="cr-f f8" d="M20 160 q15 -15 30 0 t30 0 t30 0" fill="none" stroke="#130a26" stroke-width="4" stroke-linecap="round"/>
+const speaker = (cls) => `
+<svg class="spk ${cls}" viewBox="0 0 200 340" aria-hidden="true">
+  <rect x="6" y="6" width="188" height="328" rx="18" fill="#17141d" stroke="#3a3443" stroke-width="4"/>
+  <g class="cone c1"><circle cx="100" cy="90" r="46" fill="#26222d" stroke="#ff3d8b" stroke-width="3"/><circle cx="100" cy="90" r="22" fill="#0c0b10"/><circle cx="92" cy="82" r="6" fill="#fff" opacity=".25"/></g>
+  <g class="cone c2"><circle cx="100" cy="230" r="72" fill="#26222d" stroke="#ff7a1a" stroke-width="3"/><circle cx="100" cy="230" r="34" fill="#0c0b10"/><circle cx="88" cy="218" r="9" fill="#fff" opacity=".2"/></g>
 </svg>`;
+
+const desk = (img, rel) => `
+<div class="desk">
+  <svg class="desk-dj" viewBox="-60 -125 120 80" aria-hidden="true"><g class="kenny-dj">${kennyDJ}</g></svg>
+  <div class="desk-top">
+    <div class="st-deck"><div class="st-platter"><div class="st-vinyl" data-studio-vinyl><div class="grooves"></div><div class="label">${img(rel, 'about/label-dj', '', { lazy: true })}</div><span class="spindle"></span></div><div class="sheen"></div></div></div>
+    <div class="st-mixer" aria-hidden="true"><span class="meter">${'<i></i>'.repeat(8)}</span><span class="meter m2">${'<i></i>'.repeat(8)}</span></div>
+  </div>
+  <div class="desk-front" aria-hidden="true"></div>
+</div>`;
+
+const micStand = `
+<svg class="mic-stand" viewBox="0 0 120 420" aria-hidden="true">
+  <defs><radialGradient id="ms-head" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#d9dde5"/><stop offset=".8" stop-color="#7d8494"/><stop offset="1" stop-color="#3d4250"/></radialGradient>
+  <pattern id="ms-mesh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H5M0 0V5" stroke="#2a2d36" stroke-width=".8" opacity=".5"/></pattern></defs>
+  <path d="M60 120 V400 M20 410 H100" stroke="#2a2530" stroke-width="8" stroke-linecap="round"/>
+  <g transform="rotate(-18 60 70)"><rect x="50" y="86" width="20" height="56" rx="6" fill="#1b1b22"/><rect x="45" y="80" width="30" height="12" rx="4" fill="#ffb800"/>
+  <circle cx="60" cy="54" r="30" fill="url(#ms-head)"/><circle cx="60" cy="54" r="30" fill="url(#ms-mesh)"/><ellipse cx="50" cy="42" rx="9" ry="6" fill="#fff" opacity=".6"/></g>
+</svg>`;
+
+const SPOTIFY_ID = '1htfFwps8ngpqboL1zI9ih'; // Kennedy's pick (her link)
 
 export function aboutPage({ head, nav, footer, scripts, img, esc, site, resume }) {
   const rel = '../';
@@ -177,15 +193,6 @@ export function aboutPage({ head, nav, footer, scripts, img, esc, site, resume }
           <div class="pitch" aria-hidden="true"><span></span></div>
         </div>`;
 
-  const cards = [
-    { key: 'skate', title: 'Skateboarding', tag: 'Off the clock · since 2021', art: skateScene,
-      text: "I'm a sponsored skateboarder. Skating taught me to fall, get up, and try the trick again, which is most of design, honestly." },
-    { key: 'music', title: 'Music + DJing', tag: 'Making, mixing, performing', art: micScene,
-      text: 'Music is the other half of my creative life. I make music, I DJ, and I love performing: reading a room and building a set is a lot like designing a flow.' },
-    { key: 'creative', title: 'Creative identity', tag: 'Designer · Experience architect', art: creativeScene,
-      text: 'Type, color, pixels and process. I love making things that feel polished, and I love visual QA even more: chasing every mismatch until what ships matches what I designed.' },
-  ];
-
   const tracks = [
     { n: '01', t: 'Michigan, then Michigan State', d: 'Where it started',
       b: `I'm originally from West Bloomfield, Michigan. I studied <strong>Experience Architecture</strong> at Michigan State University, MSU's human-computer interaction program, and graduated in May 2025 with a B.A. It's where I learned to design around people first and screens second.` },
@@ -193,8 +200,8 @@ export function aboutPage({ head, nav, footer, scripts, img, esc, site, resume }
       b: `I didn't wait for graduation to start. In 2022 I became the UX design lead on <a href="${rel}work/ani/">Ani</a>, an animanga social app, and designed it from its first screens through an MVP. In summer 2024 I designed for MSU's ADA accessibility office, then interned in product management at Walmart Global Tech, where I turned research into a prototype for an internal expense platform and presented it to the CTO.` },
     { n: '03', t: 'Walmart Global Tech', d: '2024 to now',
       b: `Today I'm a UX designer at Walmart Global Tech. I design the UI for ReimburseMe, the expense app 9K+ associates use to get paid back, on a team led by a senior UX designer. I've designed flows like receipt capture and per diem, and I now own the UI for itemizations.` },
-    { n: '04', t: 'Skateboarding', d: 'Since 2021',
-      b: `Outside of design, I'm a sponsored skateboarder and creator. The skatepark is where I go to reset, and where I learned that progress is mostly repetition with a good attitude.`, photo: true },
+    { n: '04', t: 'Skateboarding', d: 'Kenny Moss · since 2021',
+      b: `Outside of design, I skate as Kenny Moss. I'm sponsored by Plus Skateboarding and I compete. The skatepark is where I go to reset, and where I learned that progress is mostly repetition with a good attitude.`, photo: true },
     { n: '05', t: 'Music and DJing', d: 'Side B',
       b: `I make music, I DJ, and I love to perform. The decks at the top of this page are my favorite metaphor for how I work: two sources, one mix, and a lot of listening before you touch anything.` },
     { n: '06', t: 'How I design', d: 'Philosophy',
@@ -252,38 +259,59 @@ ${nav(rel, 'about')}
     </div>
   </section>
 
-  <section class="sides" aria-labelledby="sides-title">
-    <div class="container">
-      <p class="eyebrow mono">Three sides of me</p>
-      <h2 class="section-title" id="sides-title"><span class="split-line"><span>Skate. Spin.</span></span><span class="split-line"><span class="serif" style="--d:120ms">Design.</span></span></h2>
-    </div>
-    <div class="pc" data-pc aria-roledescription="carousel" aria-label="Three sides of Kennedy">
-      <div class="pc-stage" data-pc-stage>
-        <div class="pc-ring" data-pc-ring>
-          ${cards.map((c, i) => `<div class="pc-card pc-${c.key}" data-pc-card="${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${cards.length}: ${esc(c.title)}">
-            <div class="pc-frame">
-              <div class="pc-glow" aria-hidden="true"></div>
-              ${c.art}
-              <div class="pc-cap"><p class="mono">${esc(c.tag)}</p><h3>${esc(c.title)}</h3></div>
-              <div class="pc-shade" aria-hidden="true"></div>
-            </div>
-            <div class="pc-reflect" aria-hidden="true"></div>
-          </div>`).join('\n          ')}
+  <div class="story">
+  <section class="scene scene-skate" data-scene aria-labelledby="skate-title">
+    <div class="scene-stage">
+      <div class="sk-sky" aria-hidden="true"><div class="sk-sun"></div><span class="sk-beam b1"></span><span class="sk-beam b2"></span></div>
+      <div class="sk-crowd layer" aria-hidden="true">${crowd}</div>
+      <div class="sk-board layer" aria-hidden="true">
+        <div class="jumbo">
+          <p class="jumbo-top mono">Now on the ramp</p>
+          <p class="jumbo-name">KENNY MOSS</p>
+          <p class="jumbo-tag">CHAMPION</p>
         </div>
+        <span class="pennant p1"></span><span class="pennant p2"></span><span class="pennant p3"></span><span class="pennant p4"></span>
       </div>
-      <div class="pc-ui container">
-        <button type="button" class="pc-btn" data-pc-prev aria-label="Previous side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="pc-tabs" role="tablist" aria-label="Choose a side">
-          ${cards.map((c, i) => `<button type="button" role="tab" class="pc-tab" data-pc-tab="${i}" aria-selected="${i === 0}" aria-controls="pc-text">${esc(c.title)}</button>`).join('')}
-        </div>
-        <button type="button" class="pc-btn" data-pc-next aria-label="Next side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="sk-ramp layer">${halfpipe}</div>
+      <div class="sk-trophy layer">${trophy}</div>
+      <div class="sk-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i * 0.23) % 3}s;--c:${['#ffe14d', '#ff3d8b', '#ff7a1a', '#fff6ec', '#d4148f'][i % 5]}"></i>`).join('')}</div>
+      <div class="scene-copy sk-copy">
+        <p class="eyebrow mono">Scene 01 · The skatepark</p>
+        <h2 class="scene-title" id="skate-title">Kenny Moss <span class="serif">on the board.</span></h2>
+        <p>Skateboarding is a big part of who I am. I skate as Kenny Moss, I'm sponsored by Plus Skateboarding, and I compete. Skating taught me to fall, get up, and try the trick again, which is most of design, honestly.</p>
       </div>
-      <div class="pc-text container" id="pc-text" aria-live="polite">
-        ${cards.map((c, i) => `<p data-pc-text="${i}"${i ? ' hidden' : ''}>${esc(c.text)}</p>`).join('')}
-      </div>
-      <p class="pc-hint mono container"><span class="hint-mouse">Drag to spin · click a side to bring it forward · arrow keys work too</span><span class="hint-touch">Swipe to spin · tap a side to bring it forward</span></p>
     </div>
   </section>
+
+  <section class="scene scene-studio" data-scene data-studio aria-labelledby="studio-title">
+    <div class="scene-stage">
+      <div class="st-room" aria-hidden="true"><span class="neon n1"></span><span class="neon n2"></span><span class="neon n3"></span><span class="st-beam b1"></span><span class="st-beam b2"></span></div>
+      <div class="st-floaters" aria-hidden="true">${['♪', '♫', '♪', '♬', '♫'].map((n, i) => `<span class="st-note n${i + 1}" data-speed="${(-0.15 - i * 0.07).toFixed(2)}">${n}</span>`).join('')}<span class="st-rec r1" data-speed="-0.3"></span><span class="st-rec r2" data-speed="-0.12"></span></div>
+      <div class="st-gear layer">
+        ${speaker('left')}
+        <div class="st-center">${desk(img, rel)}</div>
+        ${micStand}
+        ${speaker('right')}
+      </div>
+      <div class="st-waves" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="scene-copy st-copy">
+        <p class="eyebrow mono">Scene 02 · The studio</p>
+        <h2 class="scene-title" id="studio-title">Where I <span class="serif">make noise.</span></h2>
+        <p>Music is the other half of my creative life. I make music, I DJ, and I love to perform. This is the track I picked for you.</p>
+        <div class="player" data-player data-state="idle">
+          <div class="player-head">
+            <span class="onair mono" aria-hidden="true"><i></i><span data-player-status>Ready to drop</span></span>
+            <button type="button" class="player-btn" data-player-toggle aria-pressed="false"><span class="pb-icon" aria-hidden="true"></span><span data-player-label>Play my track</span></button>
+          </div>
+          <div class="player-embed" data-spotify-mount data-uri="spotify:track:${SPOTIFY_ID}">
+            <iframe title="Spotify player: Kennedy's track" src="https://open.spotify.com/embed/track/${SPOTIFY_ID}?utm_source=generator&amp;theme=0" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </div>
+          <p class="player-note mono">Plays through Spotify. Volume is set on your device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
 
   <section class="liner" aria-labelledby="liner-title">
     <div class="container liner-grid">
