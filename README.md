@@ -3,6 +3,7 @@
 An immersive UX portfolio: a sunrise intro, a grass-covered name you mow to reveal, a draggable work carousel, and nine case studies.
 
 Live (GitHub Pages, from `main` / root): https://ken50000.github.io/Itskennymoss/
+Every push to `main` deploys through the "pages build and deployment" workflow; check its run in the Actions tab.
 
 ## How it's built
 
