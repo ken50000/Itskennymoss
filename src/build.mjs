@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, projects, experience, skills } from './content.mjs';
 import { resume } from './resume.mjs';
+import { aboutPage } from './about.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sizes = JSON.parse(readFileSync(join(ROOT, 'src/image-sizes.json'), 'utf8'));
@@ -77,7 +78,7 @@ function nav(rel, current) {
   <nav aria-label="Main">
     <ul class="nav-links">
       ${link('Work', `${h}#work`, 'work', current === 'work')}
-      ${link('About', `${h}#about`, 'about')}
+      ${link('About', `${rel}about/`, null, current === 'about')}
       ${link('Résumé', `${rel}resume/`, null, current === 'resume')}
       ${link('Contact', home ? '#contact' : '#contact', 'contact')}
     </ul>
@@ -249,6 +250,7 @@ ${nav(rel, 'home')}
           <div><dt class="mono">Education</dt><dd>B.A. Experience Architecture, Michigan State University, May 2025</dd></div>
           <div><dt class="mono">Elsewhere</dt><dd><a href="${site.linkedin}" rel="noopener">LinkedIn</a> · <a href="resume/">Résumé</a></dd></div>
         </dl>
+        <p class="reveal about-more"><a class="btn" href="${rel}about/">Step into my world: turntables, skating and more <span class="arrow">${icon.arrow}</span></a></p>
 
         <h3 class="reveal">Experience</h3>
         <ol class="timeline" data-stagger>
@@ -435,40 +437,58 @@ ${scripts(rel, ['site', 'case'])}
 }
 
 // ---------- Résumé ----------
+// Entrance: a crumpled sheet unballs into the résumé (assets/js/resume.js). The real résumé is always
+// in the page as text; the animation only plays over it, can be skipped, and never runs with reduced motion.
 function resumePage() {
   const rel = '../';
-  return `${head({ title: 'Résumé', description: `Résumé of ${site.name}, ${site.role}.`, rel, css: ['case', 'resume'] })}
-<body>
+  const boot = `(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='back_forward')return}catch(e){}d.classList.add('unball-on');setTimeout(function(){d.classList.remove('unball-on')},7000)})();`;
+  const highlights = [
+    'Designed the MVP for Ani from its first screens; it reached 10K+ downloads in its first month.',
+    "Design the UI for ReimburseMe, Walmart's expense app used by 9K+ associates, and own the UI for itemizations.",
+    "Built Ani's design system: color tokens, type scale, variants, and reusable components.",
+    "Presented a prototype for an internal expense platform to Walmart Global Tech's CTO as a product management intern.",
+  ];
+  const secs = [['r-high', 'Highlights'], ['r-exp', 'Experience'], ['r-proj', 'Projects'], ['r-edu', 'Education'], ['r-skills', 'Skills']];
+  return `${head({ title: 'Résumé', description: `Résumé of ${site.name}, ${site.role}.`, rel, css: ['case', 'resume'] }).replace('</head>', `<script>${boot}</script>\n</head>`)}
+<body class="resume-page">
 ${nav(rel, 'resume')}
+<div class="unball" aria-hidden="true"><canvas class="unball-canvas"></canvas></div>
+<button type="button" class="unball-skip mono">Skip animation</button>
 <main id="main" class="case resume" style="--c:#ffb800;--c2:#ff3d8b;--deep:#9c0f4f;--on:#1d0a20" data-mode="story">
-  <header class="case-hero">
+  <header class="case-hero r-hero">
     <div class="case-sky" aria-hidden="true"><div class="sunlet" data-speed="-0.2"></div>${orbs(2)}</div>
     <div class="container r-top">
       <div>
         <p class="case-kicker mono"><span class="dot" aria-hidden="true"></span>${esc(site.role)} · ${esc(resume.location)}</p>
         <h1 class="case-title"><span class="split-line"><span>Résumé</span></span></h1>
       </div>
-      <a class="btn" href="${rel}resume.pdf" download="Kennedy-Campbell-Resume.pdf">Download PDF <span class="arrow">↓</span></a>
+      <div class="r-actions">
+        <a class="btn" href="${rel}resume.pdf" download="Kennedy-Campbell-Resume.pdf">Download PDF <span class="arrow">↓</span></a>
+        <button type="button" class="btn btn-ghost" data-print>Print <span class="arrow" aria-hidden="true">⎙</span></button>
+        <button type="button" class="btn btn-ghost" data-replay-unball hidden>Replay the unfold <span class="arrow" aria-hidden="true">↻</span></button>
+      </div>
     </div>
+    <nav class="container r-jump" aria-label="Résumé sections"><ul>${secs.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join('')}</ul></nav>
   </header>
   <div class="container">
-    <article class="paper reveal">
-      <header class="paper-head">
-        <p class="paper-name">${site.name}</p>
-        <p class="paper-contact"><a href="mailto:${site.email}">${site.email}</a> · <a href="${site.linkedin}" rel="noopener">LinkedIn</a></p>
+    <article class="paper" data-paper>
+      <header class="paper-head r-step">
+        <div><p class="paper-name">${site.name}</p><p class="paper-title">${esc(site.role)}</p></div>
+        <p class="paper-contact"><a href="mailto:${site.email}">${site.email}</a> · <a href="${site.linkedin}" rel="noopener">LinkedIn</a> · ${esc(resume.location)}</p>
       </header>
-      <section class="r-sec" aria-labelledby="r-summary"><h2 id="r-summary" class="mono">Summary</h2><div><p class="r-lede">${esc(resume.summary)}</p></div></section>
-      <section class="r-sec" aria-labelledby="r-exp"><h2 id="r-exp" class="mono">Experience</h2><div>
+      <section class="r-sec r-step" aria-labelledby="r-summary"><h2 id="r-summary" class="mono">Summary</h2><div><p class="r-lede">${esc(resume.summary)}</p></div></section>
+      <section class="r-sec r-step" aria-labelledby="r-high"><h2 id="r-high" class="mono">Highlights</h2><div><ul class="r-high">${highlights.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></section>
+      <section class="r-sec r-step" aria-labelledby="r-exp"><h2 id="r-exp" class="mono">Experience</h2><div>
         ${resume.jobs.map((j) => `<article class="r-job"><div class="r-row"><h3>${esc(j.title)}</h3><p class="mono r-when">${esc(j.when)}</p></div><p class="r-org">${esc(j.org)}${j.where ? ` · ${esc(j.where)}` : ''}</p><ul>${j.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('\n')}
       </div></section>
-      <section class="r-sec" aria-labelledby="r-proj"><h2 id="r-proj" class="mono">Projects</h2><div>
+      <section class="r-sec r-step" aria-labelledby="r-proj"><h2 id="r-proj" class="mono">Projects</h2><div>
         ${resume.projects.map((x) => `<article class="r-job"><div class="r-row"><h3><a href="${rel}work/${x.slug}/">${esc(x.title)}</a></h3>${x.when ? `<p class="mono r-when">${esc(x.when)}</p>` : ''}</div><p>${esc(x.text)}</p></article>`).join('\n')}
       </div></section>
-      <section class="r-sec" aria-labelledby="r-edu"><h2 id="r-edu" class="mono">Education</h2><div>
+      <section class="r-sec r-step" aria-labelledby="r-edu"><h2 id="r-edu" class="mono">Education</h2><div>
         <div class="r-row"><h3>Michigan State University</h3><p class="mono r-when">May 2025</p></div>
         <p class="r-org">Bachelor of Arts, Experience Architecture (Human-Computer Interaction)</p>
       </div></section>
-      <section class="r-sec" aria-labelledby="r-skills"><h2 id="r-skills" class="mono">Skills</h2><div>
+      <section class="r-sec r-step" aria-labelledby="r-skills"><h2 id="r-skills" class="mono">Skills</h2><div>
         <p class="mono r-label">Practice</p><ul class="chips">${resume.practice.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <p class="mono r-label">Tools</p><ul class="chips">${resume.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       </div></section>
@@ -477,7 +497,7 @@ ${nav(rel, 'resume')}
   ${contactStrip(rel)}
 </main>
 ${footer(rel)}
-${scripts(rel, ['site'])}
+${scripts(rel, ['site', 'resume'])}
 </body>
 </html>
 `;
@@ -510,6 +530,7 @@ ${footer(base)}
 write('index.html', homePage());
 projects.forEach((p, i) => write(`work/${p.slug}/index.html`, casePage(p, i)));
 write('resume/index.html', resumePage());
+write('about/index.html', aboutPage({ head, nav, footer, scripts, img, esc, site, resume }));
 write('404.html', notFound());
 if (!existsSync(join(ROOT, '.nojekyll'))) writeFileSync(join(ROOT, '.nojekyll'), '');
 console.log(`Built home, résumé, 404, and ${projects.length} case studies.`);

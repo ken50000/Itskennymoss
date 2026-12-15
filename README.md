@@ -20,6 +20,8 @@ Plain HTML, CSS and JavaScript. No framework, no dependencies. A small Node scri
 | Grass name | `assets/js/grass.js` |
 | Carousel, hover light, copy email | `assets/js/home.js` |
 | Case pages (passcode, device flip, video, section index, lightbox) | `assets/js/case.js` |
+| About page (DJ rig, 3D personality carousel, liner notes) | `src/about.mjs`, `assets/css/about.css`, `assets/js/about.js` |
+| Résumé unballing entrance, print | `assets/js/resume.js` (+ the `unball-*` classes in `resume.css`) |
 | Images | `assets/img/<slug>/<name>.webp` (sizes in `src/image-sizes.json`) |
 | NDA projects (encrypted) | `locked/` |
 
@@ -29,7 +31,7 @@ After editing anything in `src/`, run:
 node src/build.mjs
 ```
 
-and commit the generated `index.html`, `resume/` and `work/` files with your change.
+and commit the generated `index.html`, `about/`, `resume/` and `work/` files with your change.
 
 ### Adding an image to a case study
 
@@ -53,3 +55,9 @@ and commit the generated `index.html`, `resume/` and `work/` files with your cha
 - The name is a real `<h1>`. `assets/js/grass.js` covers it in short grass trimmed tightly to each letter, with
   shading and a dark extruded edge so it reads before it is mowed; the canvases are decorative. "Mow it for me" does the same thing from a keyboard.
   With reduced motion the grass is off and the plain name shows.
+- About: the records spin with Kennedy's photos as the labels; hover speeds a deck up, dragging a record scratches it, and
+  the A/B buttons pause each deck. The carousel turns by drag, click, the arrows, the tabs or arrow keys, and advances on
+  its own when idle. With reduced motion nothing spins or auto-advances.
+- Résumé: a crumpled sheet unballs into the résumé on arrival (not on back/forward). Any key, click, scroll or "Skip
+  animation" jumps straight to it; "Replay the unfold" plays it again. The résumé text is always in the page, so
+  screen readers, search and Print get it immediately. Never plays with reduced motion.

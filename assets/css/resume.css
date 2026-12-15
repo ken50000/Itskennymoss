@@ -23,3 +23,56 @@
 .r-label { margin: 0 0 0.25rem; color: var(--muted); }
 .r-label:not(:first-child) { margin-top: 1.25rem; }
 @media (max-width: 760px) { .r-sec { grid-template-columns: 1fr; gap: 0.75rem; } }
+
+/* ---------- Actions, section jumps, title ---------- */
+.r-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.r-actions button.btn { font: inherit; font-weight: 700; cursor: pointer; }
+.r-jump { position: relative; margin-top: var(--s-5); }
+.r-jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; }
+.r-jump a { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 700; font-size: 0.9rem; text-decoration: none; color: var(--ink);
+  background: rgb(255 255 255 / 0.4); transition: background 0.2s, color 0.2s; }
+.r-jump a:hover { background: var(--ink); color: var(--sun); }
+.paper-title { margin: 0.35rem 0 0; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.3rem, 2.4vw, 1.8rem); color: var(--deep); }
+.r-high { margin: 0; padding-left: 1.1rem; max-width: 72ch; }
+.r-high li { margin: 0.35rem 0; line-height: 1.55; font-weight: 600; }
+.r-high li::marker { color: var(--pink); }
+.r-sec { scroll-margin-top: calc(var(--nav-h) + var(--s-5)); }
+
+/* ---------- The unballing entrance ---------- */
+.unball, .unball-skip { display: none; }
+html.unball-on { overflow: hidden; }
+html.unball-on .unball {
+  display: block; position: fixed; inset: 0; z-index: 90;
+  background: radial-gradient(70% 60% at 50% 55%, #fff6ec 0%, #ffd9c2 55%, #ffb27a 100%);
+  transition: opacity 0.5s var(--ease);
+}
+html.unball-on .unball-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.unball-on .unball-skip {
+  display: inline-flex; position: fixed; z-index: 91; right: var(--gutter); bottom: var(--s-6); padding: 0.6rem 1rem; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: rgb(255 255 255 / 0.7); color: var(--ink); cursor: pointer; backdrop-filter: blur(6px);
+}
+html.unball-on .unball-skip:hover { background: var(--ink); color: var(--sun); }
+html.unball-out .unball { opacity: 0; pointer-events: none; }
+/* While the sheet unfolds, the real résumé waits; then it writes itself in, name first. */
+html.unball-on .r-step, html.unball-out .r-step { opacity: 0; transform: translateY(14px); }
+html.unball-out .r-step { transition: opacity 0.6s var(--ease), transform 0.8s var(--ease-out); }
+html.unball-out .r-step.is-shown { opacity: 1; transform: none; }
+html.unball-on .paper, html.unball-out .paper { transform-origin: 50% 0; }
+html.unball-out .paper { animation: paper-land 0.9s var(--ease-out) both; }
+@keyframes paper-land { from { transform: perspective(1200px) rotateX(8deg) scale(0.96); box-shadow: 0 80px 120px -50px rgb(110 18 87 / 0.7); } }
+
+/* ---------- Print: just the résumé ---------- */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  .site-nav, .skip-link, .case-hero, .case-contact, .site-footer, .grain, .unball, .unball-skip, .r-jump { display: none !important; }
+  .container { padding: 0; max-width: none; }
+  .paper { margin: 0; padding: 0; box-shadow: none; border-radius: 0; max-width: none; }
+  .paper::before { display: none; }
+  .r-step { opacity: 1 !important; transform: none !important; }
+  .r-sec { padding: 10px 0; }
+  .r-sec h2 { break-after: avoid; }
+  .r-job { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .chips li { border-width: 1px; padding: 2px 8px; }
+}
