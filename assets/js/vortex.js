@@ -30,10 +30,11 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     wide = matchMedia('(min-width: 1180px)').matches;
     const out = rel(wrap.querySelector('.r-port.out')), inn = rel(wrap.querySelector('.r-port.in'));
-    const A = wide ? 78 : Math.min(84, W * 0.2);   // helix radius
+    const A = wide ? 78 : Math.min(96, W * 0.26);  // helix radius
     const hx = wide ? W - 150 : W / 2;            // helix axis
     const top = wide ? 230 : 110, bottom = H - 70;
     const turns = wide ? 4.25 : 2.25;
+    R_MAX = wide ? 46 : Math.max(32, Math.min(46, A * 0.42));
     const raw = [];
     const push = (x, y, z, part) => raw.push({ x, y, z, part });
     const bez = (p0, p1, p2, p3, n, part) => { for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t;
@@ -53,7 +54,7 @@
     }
     // 3. Back up through the core, then home into the résumé.
     const last = raw[raw.length - 1];
-    bez([last.x, last.y, last.z], [last.x, last.y + 50, last.z], [hx, bottom + 50, 0], [hx, bottom - 20, 0], 60, 'turn');
+    bez([last.x, last.y, last.z], [last.x, last.y + 60, last.z], [hx, bottom + 62, 0], [hx, bottom - 10, 0], 70, 'turn');
     const coreTop = wide ? inn.y + 40 : top - 30;
     for (let y = bottom - 20; y > coreTop; y -= 6) push(hx, y, 0, 'core');
     bez([hx, coreTop, 0], [hx, coreTop - 50, 0], wide ? [inn.x + 60, inn.y, 0] : [inn.x, inn.y + 50, 0], [inn.x, inn.y, 0], 60, 'home');
@@ -67,24 +68,26 @@
         pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, part: b.part }); }
     }
     const helixIdx = pts.map((p, i) => (p.part === 'helix' ? i : -1)).filter((i) => i >= 0);
-    path = { pts, L: pts.length * STEP, h0: helixIdx[0], h1: helixIdx[helixIdx.length - 1], hx };
+    const turnIdx = pts.map((p, i) => (p.part === 'turn' ? i : -1)).filter((i) => i >= 0);
+    path = { pts, L: pts.length * STEP, h0: helixIdx[0], h1: helixIdx[helixIdx.length - 1], t0: turnIdx[0], t1: turnIdx[turnIdx.length - 1], hx };
     buildGlass();
     return true;
   }
 
   // Sphere size: small leaving the résumé, growing as it descends, shrinking on the way home.
-  const R_MIN = 23, R_MAX = 46;
+  const R_MIN = 23; let R_MAX = 46; // R_MAX is trimmed on narrow screens so the tube clears its own bends
   function radiusAt(i) {
     const p = path.pts[i];
     if (p.part === 'lead') return R_MIN * Math.min(1, i / 14); // emerging from the port
     if (p.part === 'helix') return R_MIN + (R_MAX - R_MIN) * ((i - path.h0) / (path.h1 - path.h0));
-    if (p.part === 'turn') return R_MAX * 0.8;
+    if (p.part === 'turn') { const t = (i - path.t0) / Math.max(1, path.t1 - path.t0); return 9 + (R_MAX - 9) * Math.pow(1 - t, 2); } // narrowing into the core
     const toEnd = path.pts.length - 1 - i;
     return 9 * (p.part === 'home' ? Math.min(1, toEnd / 14) : 1);
   }
   const tubeAt = (i) => {
     const part = path.pts[i].part;
-    if (part === 'helix' || part === 'lead' || part === 'turn') return Math.max(R_MIN, radiusAt(Math.max(i, 14))) + 7;
+    if (part === 'helix' || part === 'lead') return Math.max(R_MIN, radiusAt(Math.max(i, 14))) + 7;
+    if (part === 'turn') return Math.max(12, radiusAt(i) + 7);
     return 12;
   };
   const proj = (p) => { const s = 1 + p.z / 420; return { x: path.hx + (p.x - path.hx) * s, y: p.y, s }; };
@@ -111,87 +114,130 @@
     for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
     out.push(cur); return out;
   }
+  // ---------- Shading: the same light as the crumpled résumé (upper left, toward the page) ----------
+  // Here +z points at the viewer and +y points up, so those signs flip relative to the paper's renderer.
+  const Lv = (() => { const v = [-0.45, 0.6, 0.66]; const m = Math.hypot(...v); return v.map((x) => x / m); })();
+  const Hv = (() => { const v = [Lv[0], Lv[1], Lv[2] + 1]; const m = Math.hypot(...v); return v.map((x) => x / m); })();
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const light = (nx, ny, nz) => ({ dif: Math.max(0, nx * Lv[0] + ny * Lv[1] + nz * Lv[2]), spec: Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) });
+
+  // ---------- Spheres: faceted meshes that tumble, flat-shaded like the paper's creases ----------
+  const LAT = 9, LON = 14;
+  const UNIT = []; // [lat][lon] unit vectors, +y up
+  for (let i = 0; i <= LAT; i++) { const th = (i / LAT) * Math.PI; const row = [];
+    for (let j = 0; j < LON; j++) { const ph = (j / LON) * Math.PI * 2; row.push([Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]); }
+    UNIT.push(row); }
+  const FACES = [];
+  for (let i = 0; i < LAT; i++) for (let j = 0; j < LON; j++) {
+    const j1 = (j + 1) % LON;
+    if (i > 0) FACES.push([[i, j], [i, j1], [i + 1, j1]]);
+    if (i < LAT - 1) FACES.push([[i, j], [i + 1, j1], [i + 1, j]]);
+  }
+  const ROT = UNIT.map((r) => r.map(() => [0, 0, 0]));
   function drawBall(b, q, r, isHover) {
     const x = q.x, y = q.y;
-    // shadow cast onto the glass behind
-    ctx.fillStyle = 'rgba(42,12,48,0.18)'; ctx.beginPath(); ctx.ellipse(x + r * 0.25, y + r * 0.35, r, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
-    const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r);
-    g.addColorStop(0, '#fffdf2'); g.addColorStop(0.25, b.c); g.addColorStop(0.85, shade(b.c, -0.28)); g.addColorStop(1, shade(b.c, -0.45));
+    // soft shadow on the glass behind
+    ctx.fillStyle = 'rgba(42,12,48,0.16)'; ctx.beginPath(); ctx.ellipse(x + r * 0.22, y + r * 0.3, r * 0.98, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+    // tumble: rotate the unit sphere by the ball's own two angles
+    const ay = b.spin, ax = b.spin * 0.63 + b.k;
+    const sy = Math.sin(ay), cy = Math.cos(ay), sx = Math.sin(ax), cx = Math.cos(ax);
+    for (let i = 0; i <= LAT; i++) for (let j = 0; j < LON; j++) {
+      const [ux, uy, uz] = UNIT[i][j];
+      const x1 = ux * cy + uz * sy, z1 = -ux * sy + uz * cy;
+      const o = ROT[i][j]; o[0] = x1; o[1] = uy * cx - z1 * sx; o[2] = uy * sx + z1 * cx;
+    }
+    const base = b.rgb || (b.rgb = rgb(b.c));
+    ctx.lineJoin = 'round'; ctx.lineWidth = 0.6;
+    for (const f of FACES) {
+      const A = ROT[f[0][0]][f[0][1]], B = ROT[f[1][0]][f[1][1]], C = ROT[f[2][0]][f[2][1]];
+      let nx = A[0] + B[0] + C[0], ny = A[1] + B[1] + C[1], nz = A[2] + B[2] + C[2];
+      const m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m;
+      if (nz <= 0) continue; // facing away
+      const { dif, spec } = light(nx, ny, nz);
+      const k = 0.5 + 0.62 * dif, w = Math.min(1, spec * 0.9);
+      const c = base.map((v) => Math.round(Math.min(255, v * k) + (255 - Math.min(255, v * k)) * w));
+      const col = `rgb(${c[0]},${c[1]},${c[2]})`;
+      ctx.fillStyle = col; ctx.strokeStyle = col;
+      ctx.beginPath(); ctx.moveTo(x + A[0] * r, y - A[1] * r); ctx.lineTo(x + B[0] * r, y - B[1] * r); ctx.lineTo(x + C[0] * r, y - C[1] * r); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // rim darkening so the silhouette reads as round
+    const g = ctx.createRadialGradient(x, y, r * 0.7, x, y, r);
+    g.addColorStop(0, 'rgba(42,12,48,0)'); g.addColorStop(1, 'rgba(42,12,48,0.28)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    // tumbling band: a ring around the sphere seen at a changing angle
-    const cs = Math.cos(b.spin);
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(1.5, r * 0.13);
-    ctx.beginPath(); ctx.ellipse(x, y, r * 0.98, Math.max(0.5, Math.abs(cs) * r * 0.98), b.spin * 0.35, cs > 0 ? 0 : Math.PI, cs > 0 ? Math.PI : Math.PI * 2); ctx.stroke();
-    ctx.restore();
-    // glossy highlight
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.45, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
     if (isHover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke(); }
-    // label: upright and readable, with a slight wobble from the tumble
+    // label: upright and readable, riding the tumble a little
     if (r >= 18) {
-      // Fit the name inside the sphere: wrap, then shrink until every line fits.
       let size = Math.min(14, r * 0.34), ls = lines(b.name, r * 1.6, size);
       while (size > 7.5 && (ls.some((t) => ctx.measureText(t).width > r * 1.7) || ls.length * size * 1.05 > r * 1.5)) { size -= 0.5; ls = lines(b.name, r * 1.6, size); }
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(b.spin) * 0.08);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const dark = INK_ON.has(b.c);
       ctx.fillStyle = dark ? '#1d0a20' : '#fff';
-      ctx.lineWidth = 3; ctx.strokeStyle = dark ? 'rgba(255,246,236,0.55)' : 'rgba(29,10,32,0.45)'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 3; ctx.strokeStyle = dark ? 'rgba(255,246,236,0.6)' : 'rgba(29,10,32,0.5)'; ctx.lineJoin = 'round';
       ls.forEach((t, k) => { const yy = (k - (ls.length - 1) / 2) * size * 1.05; ctx.strokeText(t, 0, yy); ctx.fillText(t, 0, yy); });
       ctx.restore();
     }
   }
-  function shade(hex, amt) {
-    const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    const f = (c) => Math.max(0, Math.min(255, Math.round(c + (amt < 0 ? c * amt : (255 - c) * amt))));
-    return `rgb(${f(r)},${f(g)},${f(b)})`;
-  }
 
-  // The glass never moves, so it's drawn once per resize into depth bands (far to near), each band a
-  // back wall and a front wall. Spheres are slotted between them by depth each frame.
-  const BANDS = 7;
-  let glass = [];
+  // ---------- The tube: a real mesh of glass facets around the path ----------
+  // Rings of vertices every few pixels, carried along the path without twisting; each facet is lit by the
+  // same light, edges catch more reflection (like real glass), and the whole list is depth-sorted once.
+  // Spheres are merged into that order every frame, so they pass behind and in front of the walls.
+  let quads = [];
   function buildGlass() {
-    const pts = path.pts;
-    const zs = pts.map((p) => p.z), zmin = Math.min(...zs), zmax = Math.max(...zs);
-    const band = (z) => Math.min(BANDS - 1, Math.floor(((z - zmin) / ((zmax - zmin) || 1)) * BANDS));
-    const Q = pts.map(proj);
-    const off = (k, o) => { const nb = Q[Math.min(Q.length - 1, k + 2)], pb = Q[Math.max(0, k - 2)];
-      const dx = nb.x - pb.x, dy = nb.y - pb.y, m = Math.hypot(dx, dy) || 1; return [Q[k].x - (dy / m) * o, Q[k].y + (dx / m) * o]; };
-    glass = [];
-    for (let bi = 0; bi < BANDS; bi++) {
-      const depth = bi / (BANDS - 1);
-      const mk = () => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineJoin = 'round'; x.lineCap = 'butt'; return [c, x]; };
-      const [bc, bx] = mk(), [fc, fx] = mk();
-      // Runs of consecutive samples inside this band, grouped by tube width.
-      const runs = []; let cur = null;
-      for (let k = 0; k < pts.length; k++) {
-        if (band(pts[k].z) === bi) { if (!cur) { cur = []; runs.push(cur); if (k) cur.push(k - 1); } cur.push(k); }
-        else if (cur) { cur.push(k); cur = null; }
-      }
-      const stroke = (ctx2, run, o, w, style) => {
-        ctx2.strokeStyle = style; ctx2.lineWidth = w; ctx2.beginPath();
-        run.forEach((k, i) => { const [x, y] = o ? off(k, o(k)) : [Q[k].x, Q[k].y]; i ? ctx2.lineTo(x, y) : ctx2.moveTo(x, y); });
-        ctx2.stroke();
-      };
-      for (const run of runs) {
-        // split a run where the tube width changes a lot (helix vs core)
-        const pieces = []; let pc = [run[0]];
-        for (let i = 1; i < run.length; i++) { const a = run[i - 1], b = run[i];
-          if (Math.abs(tubeAt(a) - tubeAt(b)) > 3 || pc.length > 60) { pc.push(b); pieces.push(pc); pc = [b]; } else pc.push(b); }
-        pieces.push(pc);
-        for (const pcs of pieces) {
-          const k0 = pcs[Math.floor(pcs.length / 2)], tw = tubeAt(k0) * Q[k0].s;
-          const core = pts[k0].part === 'core' || pts[k0].part === 'home';
-          stroke(bx, pcs, null, tw * 2, `rgba(${core ? '255,205,232' : '255,160,205'},${(0.16 + depth * 0.14).toFixed(3)})`);
-          stroke(fx, pcs, null, tw * 2, 'rgba(255,255,255,0.08)');
-          stroke(fx, pcs, () => tw, 1.3, `rgba(160,20,110,${(0.22 + depth * 0.25).toFixed(3)})`);
-          stroke(fx, pcs, () => -tw, 1.3, `rgba(160,20,110,${(0.22 + depth * 0.25).toFixed(3)})`);
-          stroke(fx, pcs, () => -tw * 0.55, Math.max(1.2, tw * 0.13), `rgba(255,255,255,${(0.4 + depth * 0.45).toFixed(3)})`);
-        }
-      }
-      glass.push({ back: bc, front: fc, z0: zmin + (bi / BANDS) * (zmax - zmin), z1: zmin + ((bi + 1) / BANDS) * (zmax - zmin) });
+    const pts = path.pts, SEG = 12, EVERY = 5;
+    const idx = []; for (let k = 0; k < pts.length; k += EVERY) idx.push(k);
+    if (idx[idx.length - 1] !== pts.length - 1) idx.push(pts.length - 1);
+    const tan = (k) => { const a = pts[Math.max(0, k - 2)], b = pts[Math.min(pts.length - 1, k + 2)];
+      const v = [b.x - a.x, b.y - a.y, b.z - a.z]; const m = Math.hypot(...v) || 1; return v.map((c) => c / m); };
+    // parallel-transported frame
+    let T = tan(idx[0]); let N = Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = (v) => { const m = Math.hypot(...v) || 1; return v.map((c) => c / m); };
+    let B = norm(cross(T, N)); N = cross(B, T);
+    const rings = [];
+    for (const k of idx) {
+      const t2 = tan(k); B = norm(cross(t2, N)); N = norm(cross(B, t2)); T = t2;
+      const p = pts[k], r = tubeAt(k), ring = [];
+      for (let s = 0; s < SEG; s++) { const a = (s / SEG) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const nx = N[0] * ca + B[0] * sa, ny = N[1] * ca + B[1] * sa, nz = N[2] * ca + B[2] * sa;
+        const v = { x: p.x + nx * r, y: p.y + ny * r, z: p.z + nz * r };
+        const q = proj(v); ring.push({ X: q.x, Y: q.y, x3: v.x, y3: v.y, z: v.z, n: [nx, ny, nz] }); }
+      rings.push({ ring, core: p.part === 'core' || p.part === 'home' });
     }
+    quads = [];
+    for (let i = 0; i < rings.length - 1; i++) {
+      const r0 = rings[i].ring, r1 = rings[i + 1].ring, core = rings[i].core;
+      for (let s = 0; s < SEG; s++) {
+        const s1 = (s + 1) % SEG, a = r0[s], b = r0[s1], c = r1[s1], d = r1[s];
+        let nx = a.n[0] + b.n[0] + c.n[0] + d.n[0], ny = a.n[1] + b.n[1] + c.n[1] + d.n[1], nz = a.n[2] + b.n[2] + c.n[2] + d.n[2];
+        const m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m;
+        const front = nz > 0;
+        const { dif, spec } = light(nx, -ny, nz); // screen y points down; the light's y is "up"
+        const edge = Math.pow(1 - Math.abs(nz), 2.2); // grazing facets reflect more
+        let fill;
+        if (front) {
+          // near wall: clear in the middle, reflective at grazing angles, with a hard specular streak
+          const al = 0.03 + edge * 0.3 + spec * 0.7;
+          const t = 0.3 + 0.7 * dif;
+          fill = `rgba(255,${Math.round(214 + 41 * t)},${Math.round(232 + 23 * t)},${Math.min(0.9, al).toFixed(3)})`;
+        } else {
+          // the far wall, seen through the near one: tinted sunrise pink, shaded by the light
+          const t = 0.3 + 0.7 * dif;
+          const [R0, G0, B0] = core ? [255, 196, 226] : [255, 128, 190];
+          fill = `rgba(${Math.round(R0 * t + (1 - t) * 150)},${Math.round(G0 * t)},${Math.round(B0 * t + (1 - t) * 70)},${(0.13 + edge * 0.22).toFixed(3)})`;
+        }
+        const area3 = (() => { const ux = c.x3 - a.x3, uy = c.y3 - a.y3, uz = c.z - a.z, vx = d.x3 - b.x3, vy = d.y3 - b.y3, vz = d.z - b.z;
+          return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; })();
+        const area2 = Math.abs((c.X - a.X) * (d.Y - b.Y) - (d.X - b.X) * (c.Y - a.Y)) / 2;
+        const vis = Math.min(1, area2 / (area3 * 0.35 || 1));
+        if (vis < 0.04) continue;
+        if (vis < 1) fill = fill.replace(/,([\d.]+)\)$/, (m0, al) => `,${(parseFloat(al) * vis).toFixed(3)})`);
+        const P = new Path2D(); P.moveTo(a.X, a.Y); P.lineTo(b.X, b.Y); P.lineTo(c.X, c.Y); P.lineTo(d.X, d.Y); P.closePath();
+        quads.push({ z: (a.z + b.z + c.z + d.z) / 4 + (front ? 0.01 : 0), P, fill });
+      }
+    }
+    quads.sort((p, q) => p.z - q.z);
   }
 
   let placed = [];
@@ -210,11 +256,12 @@
     }
     balls3.sort((a, b) => a.z - b.z);
     let bi = 0;
-    glass.forEach((g, gi) => {
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(g.back, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      while (bi < balls3.length && (gi === glass.length - 1 || balls3[bi].z < g.z1)) { const t = balls3[bi++]; drawBall(t.b, t.q, t.r, t.b === hovered || t.b === pinned); }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(g.front, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    });
+    ctx.lineWidth = 0.7; ctx.lineJoin = 'round';
+    for (const t of quads) {
+      while (bi < balls3.length && balls3[bi].z < t.z) { const u = balls3[bi++]; drawBall(u.b, u.q, u.r, u.b === hovered || u.b === pinned); ctx.lineWidth = 0.7; }
+      ctx.fillStyle = t.fill; ctx.fill(t.P);
+    }
+    while (bi < balls3.length) { const u = balls3[bi++]; drawBall(u.b, u.q, u.r, u.b === hovered || u.b === pinned); }
     // A pulse of light at the out-port as each sphere is released.
     const s0 = ((flow % spacing()) + spacing()) % spacing();
     if (started && s0 < 40) {

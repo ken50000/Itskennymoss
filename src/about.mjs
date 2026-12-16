@@ -226,11 +226,11 @@ ${nav(rel, 'about')}
 <main id="main">
   <section class="dj-scene" aria-labelledby="dj-title">
     <div class="dj-sky" aria-hidden="true">
-      <div class="dj-sun" data-speed="0.15"></div>
-      <div class="dj-city far" data-speed="0.08">${skyline(7, { fill: '#c21a7e', h: 260, min: 70, max: 230 })}</div>
+      <div class="dj-sun"></div>
+      <div class="dj-city far">${skyline(7, { fill: '#c21a7e', h: 260, min: 70, max: 230 })}</div>
       <canvas class="dj-viz"></canvas>
-      <div class="dj-city near" data-speed="0.03">${skyline(21, { fill: '#2a0c30', h: 220, min: 40, max: 180, win: '#ffcf5a' })}</div>
-      <div class="dj-floaters">${floaters.map(([k, c, s]) => `<span class="floater ${c}" data-speed="${s}">${fsvg[k]}</span>`).join('')}</div>
+      <div class="dj-city near">${skyline(21, { fill: '#2a0c30', h: 220, min: 40, max: 180, win: '#ffcf5a' })}</div>
+      <div class="dj-floaters">${floaters.map(([k, c, s]) => `<span class="floater ${c}">${fsvg[k]}</span>`).join('')}</div>
     </div>
     <div class="container dj-head">
       <p class="eyebrow mono on-dark-text">About · Side A</p>
@@ -286,7 +286,7 @@ ${nav(rel, 'about')}
   <section class="scene scene-studio" data-scene data-studio aria-labelledby="studio-title">
     <div class="scene-stage">
       <div class="st-room" aria-hidden="true"><span class="neon n1"></span><span class="neon n2"></span><span class="neon n3"></span><span class="st-beam b1"></span><span class="st-beam b2"></span></div>
-      <div class="st-floaters" aria-hidden="true">${['♪', '♫', '♪', '♬', '♫'].map((n, i) => `<span class="st-note n${i + 1}" data-speed="${(-0.15 - i * 0.07).toFixed(2)}">${n}</span>`).join('')}<span class="st-rec r1" data-speed="-0.3"></span><span class="st-rec r2" data-speed="-0.12"></span></div>
+      <div class="st-floaters" aria-hidden="true">${['♪', '♫', '♪', '♬', '♫'].map((n, i) => `<span class="st-note n${i + 1}">${n}</span>`).join('')}<span class="st-rec r1"></span><span class="st-rec r2"></span></div>
       <div class="st-gear layer">
         ${speaker('left')}
         <div class="st-center">${desk(img, rel)}</div>

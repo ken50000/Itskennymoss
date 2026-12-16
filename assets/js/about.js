@@ -63,17 +63,6 @@
     d.vinyl.addEventListener('pointercancel', end);
   });
 
-  // Tilt the rig toward the pointer, gently.
-  let tx = 0, ty = 0, cx = 0, cy = 0;
-  if (!reduce && stage && matchMedia('(hover: hover)').matches) {
-    stage.closest('.dj-scene').addEventListener('pointermove', (e) => {
-      if (e.target.closest('.deck-play')) return; // hold still while a button is under the pointer
-      tx = (e.clientY / innerHeight - 0.5) * -8;
-      ty = (e.clientX / innerWidth - 0.5) * 6;
-      kick();
-    });
-  }
-
   // ---------- Skyline visualizer ----------
   const viz = document.querySelector('.dj-viz');
   const vctx = viz?.getContext('2d');
@@ -103,7 +92,7 @@
     }
   };
 
-  // ---------- Scenes: scroll progress drives the parallax ----------
+  // ---------- Scenes: reveal the copy as each scene comes into view ----------
   const scenes = [...document.querySelectorAll('[data-scene]')];
   scenes.forEach((sc, i) => watch(sc, `scene${i}`));
   if ('IntersectionObserver' in window) {
@@ -111,16 +100,6 @@
     scenes.forEach((sc) => io.observe(sc));
   } else scenes.forEach((sc) => sc.classList.add('is-in'));
   if (reduce) scenes.forEach((sc) => sc.classList.add('is-in'));
-  const progress = () => {
-    scenes.forEach((sc) => {
-      const r = sc.getBoundingClientRect();
-      const span = Math.max(1, r.height - innerHeight);
-      const p = Math.max(0, Math.min(1, -r.top / span));
-      sc.style.setProperty('--p', reduce ? '0.5' : p.toFixed(4));
-    });
-  };
-  addEventListener('scroll', () => requestAnimationFrame(progress), { passive: true });
-  progress();
 
   // ---------- Kenny on the halfpipe ----------
   const rider = document.querySelector('.kenny-skate');
@@ -224,10 +203,6 @@
         d.vinyl.style.setProperty('--a', `${d.a.toFixed(2)}deg`);
         if (Math.abs(d.v) > 0.5 || d.playing) busy = true;
       });
-      cx += (tx - cx) * Math.min(1, dt * 4); cy += (ty - cy) * Math.min(1, dt * 4);
-      rig?.style.setProperty('--rx', `${cx.toFixed(2)}deg`);
-      rig?.style.setProperty('--ry', `${cy.toFixed(2)}deg`);
-      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.02) busy = true;
       if (!reduce) { drawViz(t); busy = true; }
     }
     if (!reduce && visible.has('scene0')) { drawRider(t); busy = true; }
