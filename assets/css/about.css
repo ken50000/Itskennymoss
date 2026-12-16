@@ -352,7 +352,7 @@
   .scene-title { font-size: 1.9rem; }
   .sk-board { left: 50%; width: 92vw; top: calc(var(--nav-h) + 1vh); }
   .sk-sun { left: 6%; top: 24%; }
-  .sk-ramp { width: 150vw; bottom: -1%; }
+  .sk-ramp { width: 112vw; bottom: -1%; } /* wide enough to feel big, narrow enough that both banners stay on screen */
   .sk-crowd { bottom: 22%; height: 24%; }
   .sk-trophy { right: 3%; bottom: 30%; width: 64px; }
   .pennant { display: none; }

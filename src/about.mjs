@@ -121,8 +121,8 @@ const halfpipe = `
   <text font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" letter-spacing="3" fill="#d4148f" opacity=".85" dy="44">
     <textPath href="#hp-arc" startOffset="50%" text-anchor="middle">PLUS SKATEBOARDING — SPONSORED</textPath>
   </text>
-  <g class="hp-banner"><rect x="60" y="300" width="300" height="70" rx="6" fill="#1d0a20"/><text x="210" y="345" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#ffe14d" letter-spacing="1">PLUS SKATEBOARDING</text></g>
-  <g class="hp-banner"><rect x="640" y="300" width="300" height="70" rx="6" fill="#ff3d8b"/><text x="790" y="345" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#fff" letter-spacing="2">SPONSORED</text></g>
+  <g class="hp-banner"><rect x="80" y="300" width="280" height="70" rx="6" fill="#1d0a20"/><text text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" fill="#ffe14d"><tspan x="220" y="327" font-size="17" letter-spacing="8" fill="#ff7a1a">PLUS</tspan><tspan x="220" y="358" font-size="26" letter-spacing="1" textLength="240" lengthAdjust="spacingAndGlyphs">SKATEBOARDING</tspan></text></g>
+  <g class="hp-banner"><rect x="640" y="300" width="280" height="70" rx="6" fill="#ff3d8b"/><text x="780" y="345" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#fff" letter-spacing="2">SPONSORED</text></g>
   <path d="M40 118 H156 M844 118 H960" stroke="#1d0a20" stroke-width="10" stroke-linecap="round"/>
   <circle cx="150" cy="150" r="9" fill="#d8dbe2" stroke="#1d0a20" stroke-width="4"/><circle cx="850" cy="150" r="9" fill="#d8dbe2" stroke="#1d0a20" stroke-width="4"/>
   <g class="kenny-skate" transform="translate(500 500) scale(2.4)">${kennySkate}</g>
