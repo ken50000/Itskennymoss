@@ -44,19 +44,6 @@ export const projects = [
     hover: ['Itemizations', 'OCR receipt capture', 'Per diem', 'Visual QA'],
   },
   {
-    slug: 'workforce-planning',
-    title: 'Workforce Planning Portal',
-    summary: "Bringing a legacy store scheduling tool onto Walmart's new design system, with AI help built into the moment a conflict comes up.",
-    role: 'UX Designer',
-    timeline: null, // TODO: dates not confirmed yet
-    category: 'Enterprise · Scheduling tool',
-    cover: null, // Old screens were unblurred Walmart screens and were not reused. Needs a blurred/abstracted image.
-    mode: 'story',
-    hero: 'schedule',
-    colors: { c: '#ff7a1a', c2: '#ff4f6d', deep: '#a33a00', ink: '#1a0b1e' },
-    hover: ['Design system migration', 'Scheduling dashboard', 'AI at the point of conflict'],
-  },
-  {
     slug: 'ani',
     title: 'Ani',
     summary: 'Designing an animanga social app from first screens to an MVP that reached 10K+ downloads in its first month.',
