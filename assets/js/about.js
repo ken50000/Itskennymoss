@@ -131,6 +131,13 @@
     const status = studio.querySelector('[data-player-status]');
     const mount = studio.querySelector('[data-spotify-mount]');
     let ctrl = null, started = false, tried = false, paused = true;
+    let apiLoaded = false;
+    const loadApi = () => {
+      if (apiLoaded) return; apiLoaded = true;
+      const s = document.createElement('script');
+      s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true;
+      document.head.appendChild(s);
+    };
     const setState = (st) => {
       player.dataset.state = st;
       const on = st === 'playing';
@@ -142,8 +149,8 @@
     };
     btn.addEventListener('click', () => {
       if (!ctrl) { // The embed's own play button still works if the API hasn't loaded.
-        mount.querySelector('iframe')?.focus();
-        status.textContent = 'Use the play button in the Spotify player';
+        status.textContent = 'Cueing up… try again in a second';
+        loadApi();
         return;
       }
       if (!started) { started = true; ctrl.play(); setState('loading'); }
@@ -155,6 +162,7 @@
       mount.replaceChildren(el);
       IFrameAPI.createController(el, { uri: mount.dataset.uri, width: '100%', height: innerWidth < 760 ? 80 : 152 }, (c) => {
         ctrl = c;
+        mount.querySelector('iframe')?.setAttribute('tabindex', '-1'); // the veil hides it; the Play button drives it
         c.addListener('playback_update', (e) => {
           paused = e.data.isPaused;
           if (!paused && !e.data.isBuffering) { started = true; setState('playing'); }
@@ -173,15 +181,9 @@
       setTimeout(() => { if (paused) { started = false; setState('blocked'); } }, 2200);
     };
     if ('IntersectionObserver' in window) {
-      let loaded = false;
       new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
-        if (!loaded) {
-          loaded = true;
-          const s = document.createElement('script');
-          s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true;
-          document.head.appendChild(s);
-        }
+        loadApi();
         tryAuto();
       }), { rootMargin: '0px 0px -30% 0px' }).observe(studio);
     }

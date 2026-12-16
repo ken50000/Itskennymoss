@@ -303,8 +303,16 @@ ${nav(rel, 'about')}
             <span class="onair mono" aria-hidden="true"><i></i><span data-player-status>Ready to drop</span></span>
             <button type="button" class="player-btn" data-player-toggle aria-pressed="false"><span class="pb-icon" aria-hidden="true"></span><span data-player-label>Play my track</span></button>
           </div>
-          <div class="player-embed" data-spotify-mount data-uri="spotify:track:${SPOTIFY_ID}">
-            <iframe title="Spotify player: Kennedy's track" src="https://open.spotify.com/embed/track/${SPOTIFY_ID}?utm_source=generator&amp;theme=0" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          <div class="player-screen">
+            <div class="player-embed" data-spotify-mount data-uri="spotify:track:${SPOTIFY_ID}">
+              <iframe title="Spotify player: Kennedy's track" tabindex="-1" src="https://open.spotify.com/embed/track/${SPOTIFY_ID}?utm_source=generator&amp;theme=0" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+            <!-- Kennedy keeps her artist name private: the embed stays frosted and can't be clicked through to Spotify. -->
+            <div class="player-veil" aria-hidden="true">
+              <span class="veil-disc"></span>
+              <span class="veil-text"><b>My track</b><span class="mono">Artist kept under wraps</span></span>
+              <span class="veil-eq"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
           </div>
           <p class="player-note mono">Plays through Spotify. Volume is set on your device.</p>
         </div>
