@@ -14,6 +14,9 @@ const V = Date.now().toString(36); // cache-buster for CSS/JS
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
 const missing = '<span class="cine-missing">To be added</span>';
+// Kennedy chose (2026-12-16) to hide unfinished spots until she sends the details: missing images, "To be added"
+// notes and unconfirmed facts are left out of the pages instead of shown as placeholders. Set false to show them again.
+const HIDE_GAPS = true;
 const write = (rel, html) => { const p = join(ROOT, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); };
 
 const img = (rel, src, alt, { cls = '', lazy = true, sm = false } = {}) => {
@@ -118,7 +121,7 @@ function card(p, i, rel) {
   const vars = `--c:${p.colors.c};--c2:${p.colors.c2}`;
   const media = p.cover
     ? img(rel, p.cover.src, p.cover.alt, { sm: true })
-    : `<div class="poster" aria-hidden="true"><div class="poster-word">${esc(p.title.split(' ')[0])}<span class="serif">${esc(p.title.split(' ').slice(1).join(' ') || 'case study')}</span></div></div><span class="poster-note">Screens to be added</span>`;
+    : `<div class="poster" aria-hidden="true"><div class="poster-word">${esc(p.title.split(' ')[0])}<span class="serif">${esc(p.title.split(' ').slice(1).join(' ') || 'case study')}</span></div></div>${HIDE_GAPS ? '' : '<span class="poster-note">Screens to be added</span>'}`;
   const badge = p.mode === 'locked'
     ? `<span class="card-badge">${icon.lock}NDA · Passcode</span>`
     : p.mode === 'open' ? `<span class="card-badge">${icon.play}Prototype video</span>` : '';
@@ -297,8 +300,16 @@ function processBody(html, rel) {
     attrs.replace(/(\w+)(?:="([^"]*)")?/g, (m, k, v) => { a[k] = v ?? true; });
     const cls = `slot${a.wide ? ' wide' : ''}`;
     if (sizes[a.src]) return `<div class="${cls}">${img(rel, a.src, a.alt)}</div>`;
+    if (HIDE_GAPS) return '';
     return `<div class="${cls}"><div class="slot-missing" style="--ratio:${a.ratio || '16 / 9'}"><span class="mono">Image to be added</span><p>${esc(a.alt)}</p></div></div>`;
   });
+  if (HIDE_GAPS) {
+    html = html.replace(/<todo[^>]*>[\s\S]*?<\/todo>\s*/g, '');
+    html = html.replace(/\s*<div><span class="cine-label">[^<]*<\/span><p class="cine-missing">[^<]*<\/p><\/div>/g, '');
+    html = html.replace(/<div class="cine-fig">\s*<\/div>\s*/g, '');
+    // a section left with nothing but its heading goes too
+    html = html.replace(/<section class="cine-sec"[^>]*>\s*<header>(?:(?!<\/header>)[\s\S])*<\/header>\s*(?:<div>\s*<\/div>\s*)?<\/section>\s*/g, '');
+  }
   html = html.replace(/<todo(?: id="([^"]*)")? label="([^"]*)">([\s\S]*?)<\/todo>/g, (_, id, label, body) =>
     `<aside class="todo"${id ? ` id="${id}"` : ''} aria-label="${esc(label)}"><span class="todo-label">${esc(label)}</span><div class="todo-body">${body.trim()}</div></aside>`);
   return html;
@@ -318,6 +329,7 @@ function device(p) {
     </div>`;
 }
 
+let bodyIds = new Set(); // ids present in the current case study, so jump links never point at a hidden section
 function stage(p, rel) {
   if (p.mode === 'locked') {
     return `<section class="cine-stage" aria-label="Protected presentation">
@@ -371,14 +383,14 @@ function stage(p, rel) {
       ${[1, 2, 3, 4].map(() => '<div class="idea"><i></i><i></i><i></i><span class="up">↑</span></div>').join('')}
       <span class="challenge-tag">Idea → Challenge</span>
     </div>
-    <p class="stage-cap mono">Illustration only. Product screens to be added.</p>`;
+    <p class="stage-cap mono">Illustration only${HIDE_GAPS ? '' : '. Product screens to be added'}.</p>`;
   } else if (p.hero === 'bingo') {
     const cells = [['overview', 'Overview'], ['need', 'The need'], ['problem', 'Problem'], ['lofi', 'Lo-fi'], [null, 'Free'], ['midfi', 'Mid-fi'], ['final', 'Final'], ['context', 'Context'], ['contact', 'Say hi']];
     inner = `<div class="stage-visual v-bingo">
       <div data-speed="0.05">${img(rel, 'fitness-bingo/cover', p.cover.alt, { cls: 'float-img', lazy: false })}</div>
       <nav class="bingo" aria-label="Case study sections">
         <p class="bingo-title"><b>Bingo</b><span class="mono">Jump to a section</span></p>
-        ${cells.map(([id, label]) => (id ? `<a href="#${id}">${label}</a>` : `<a class="free" href="#story">${label}</a>`)).join('')}
+        ${cells.map(([id, label]) => (!id ? `<a class="free" href="#story">${label}</a>` : bodyIds.has(id) ? `<a href="#${id}">${label}</a>` : '<span class="star" aria-hidden="true">★</span>')).join('')}
       </nav>
     </div>`;
   }
@@ -393,7 +405,8 @@ function casePage(p, i) {
   const prev = projects[i - 1], next = projects[i + 1];
   const { c, c2, deep, ink } = p.colors;
   const body = p.mode === 'locked' ? '' : processBody(readFileSync(join(ROOT, `src/cases/${p.slug}.html`), 'utf8'), rel);
-  const fact = (label, v) => `<div><dt class="mono">${label}</dt><dd${v ? '' : ' class="is-missing"'}>${v ? esc(v) : missing}</dd></div>`;
+  bodyIds = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]).concat(['story', 'contact']));
+  const fact = (label, v) => (HIDE_GAPS && !v ? '' : `<div><dt class="mono">${label}</dt><dd${v ? '' : ' class="is-missing"'}>${v ? esc(v) : missing}</dd></div>`);
   const nl = (q, dir) => q
     ? `<a href="${rel}work/${q.slug}/" style="--nc:${q.colors.c};--nc2:${q.colors.c2}"><span class="mono">${dir === 'prev' ? '← Previous project' : 'Next project →'}</span><strong>${esc(q.title)}</strong></a>`
     : `<a href="${rel}#work"><span class="mono">${dir === 'prev' ? '← Back to' : 'Back to →'}</span><strong>All work</strong></a>`;

@@ -131,6 +131,7 @@
 .bingo a { aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 6px; border-radius: 14px; border: 2px solid var(--ink); text-decoration: none; font-weight: 700; font-size: clamp(0.72rem, 1.1vw, 0.9rem); line-height: 1.15; transition: background 0.25s, transform 0.3s var(--ease-out); }
 .bingo a:hover { background: var(--sun); transform: rotate(-3deg) scale(1.04); }
 .bingo a.is-hit { background: linear-gradient(135deg, var(--c), var(--c2)); color: #fff; border-color: transparent; }
+.bingo .star { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; border: 2px dashed rgb(29 10 32 / 0.25); color: var(--c); font-size: 1.4rem; }
 .bingo .free { background: var(--ink); color: var(--sun); border-color: var(--ink); }
 /* Workforce: an abstract, clearly illustrative schedule board */
 .v-schedule { width: min(100% - 2 * var(--gutter), 980px); }
