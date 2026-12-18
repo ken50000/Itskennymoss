@@ -4,7 +4,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, projects, experience, skills } from './content.mjs';
+import { site, projects as allProjects, experience, skills } from './content.mjs';
+// `hidden: true` keeps a project off the carousel and out of prev/next until it's ready. Its page still builds, so old links work.
+const projects = allProjects.filter((p) => !p.hidden);
 import { resume, vortexSkills } from './resume.mjs';
 import { aboutPage } from './about.mjs';
 
@@ -339,6 +341,7 @@ function stage(p, rel) {
       <div class="lock-icon" aria-hidden="true">${icon.lock}</div>
       <p class="mono lock-kicker">Protected project</p>
       <p class="lock-copy">This project is under NDA. Enter the passcode to open the presentation.</p>
+      ${p.hover?.length ? `<p class="mono lock-kicker">What's inside</p><ul class="lock-inside">${p.hover.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <label class="mono" for="lock-code">Passcode</label>
       <div class="lock-row">
         <input id="lock-code" name="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
@@ -402,7 +405,7 @@ function stage(p, rel) {
 
 function casePage(p, i) {
   const rel = '../../';
-  const prev = projects[i - 1], next = projects[i + 1];
+  const prev = i < 0 ? null : projects[i - 1], next = i < 0 ? null : projects[i + 1];
   const { c, c2, deep, ink } = p.colors;
   const body = p.mode === 'locked' ? '' : processBody(readFileSync(join(ROOT, `src/cases/${p.slug}.html`), 'utf8'), rel);
   bodyIds = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]).concat(['story', 'contact']));
@@ -423,7 +426,7 @@ ${nav(rel, 'work')}
     <div class="case-sky" aria-hidden="true"><div class="sunlet" data-speed="-0.2"></div>${orbs(2)}</div>
     <div class="container">
       <a class="case-back" href="${rel}#work">${icon.left.replace('<svg', '<svg width="18" height="18"')} All work</a>
-      <p class="case-kicker mono"><span class="dot" aria-hidden="true"></span>Case study ${pad(i + 1)} · ${esc(kicker)}</p>
+      <p class="case-kicker mono"><span class="dot" aria-hidden="true"></span>${i < 0 ? 'Case study' : `Case study ${pad(i + 1)}`} · ${esc(kicker)}</p>
       <h1 class="case-title"><span class="split-line"><span>${esc(p.title)}</span></span></h1>
       <p class="case-summary reveal">${esc(p.summary)}</p>
       <dl class="case-facts" data-stagger>
@@ -550,9 +553,9 @@ ${footer(base)}
 
 // ---------- Write ----------
 write('index.html', homePage());
-projects.forEach((p, i) => write(`work/${p.slug}/index.html`, casePage(p, i)));
+allProjects.forEach((p) => write(`work/${p.slug}/index.html`, casePage(p, projects.indexOf(p))));
 write('resume/index.html', resumePage());
 write('about/index.html', aboutPage({ head, nav, footer, scripts, img, esc, site, resume }));
 write('404.html', notFound());
 if (!existsSync(join(ROOT, '.nojekyll'))) writeFileSync(join(ROOT, '.nojekyll'), '');
-console.log(`Built home, résumé, 404, and ${projects.length} case studies.`);
+console.log(`Built home, résumé, 404, and ${allProjects.length} case studies (${projects.length} shown).`);

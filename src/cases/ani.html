@@ -9,7 +9,7 @@
   <header><span class="cine-num">01</span><h2>Overview</h2></header>
   <div>
     <p class="cine-lede">Ani is an animanga social platform where fans track what they watch and read, discover new series, and talk about them with other fans.</p>
-    <p>I designed the core experience and built a design system that let the team iterate quickly. Working closely with engineering, we launched an MVP that reached <strong>10,000+ downloads in its first month</strong>.</p>
+    <p>I designed the core experience and built a design system that let the team iterate quickly, then worked closely with engineering to launch the MVP.</p>
   </div>
   <img-slot src="ani/screens" wide alt="Five Ani app screens on phones: search, discover, profile, chatroom preview, and watch list" hint="The five-phone hero shot"></img-slot>
 </section>
@@ -20,8 +20,7 @@
     <ol class="cine-flow cols-2">
       <li><b>Flows to hi-fi</b><span>User flows, wireframes, and high-fidelity UI</span></li>
       <li><b>Design system</b><span>Color tokens, type scale, and reusable components</span></li>
-      <li><b>Engineering handoff</b><span>Worked with engineering to deliver production-ready designs</span></li>
-      <li><b>MVP launch</b><span>Contributed to the MVP launch</span></li>
+      <li><b>Engineering handoff</b><span>Worked with engineering to deliver production-ready designs for the MVP launch</span></li>
     </ol>
   </div>
 </section>
@@ -40,10 +39,15 @@
 </section>
 
 <section class="cine-sec" id="sitemap">
-  <header><span class="cine-num">04</span><h2>Sitemap and personas</h2></header>
+  <header><span class="cine-num">04</span><h2>From research to structure</h2></header>
   <div>
     <p>Research showed a core audience of highly engaged fans who wanted better ways to track, discover, and connect. Existing platforms were built for consuming content, not for talking about it.</p>
-    <p>Personas built from those insights shaped the sitemap, which put list management, discovery, and community at the center.</p>
+    <p>Personas built from those insights shaped the sitemap. Each gap the research found became one of its three centers:</p>
+    <ol class="cine-flow">
+      <li><b>Tracking tools were inconsistent</b><span>so list management sits at the center</span></li>
+      <li><b>Discovery was fragmented</b><span>so discovery gets its own home</span></li>
+      <li><b>Few products were built around community</b><span>so community is a core section, not an add-on</span></li>
+    </ol>
   </div>
   <img-slot src="ani/sitemap" wide alt="Ani sitemap showing onboarding, navigation, discovery, lists, and community sections" hint="A sharp export of the sitemap (the old one was blurry)"></img-slot>
 </section>
@@ -51,7 +55,9 @@
 <section class="cine-sec" id="system">
   <header><span class="cine-num">05</span><h2>Design system</h2></header>
   <div>
-    <p>To support rapid iteration, I introduced slot-based component patterns. Content could adapt across features while the structure stayed consistent, which cut down on one-off components. As the system matured, I refactored the more complex components to scale with the product.</p>
+    <h3>The decision: slots instead of one-off components</h3>
+    <p>To support rapid iteration, I introduced slot-based component patterns: the structure of a component stays fixed, and the content inside it adapts to each feature. That cut down on one-off components and kept new screens consistent.</p>
+    <p>As the system matured, I refactored the more complex components to scale with the product.</p>
     <div class="cine-duo">
       <div>
         <h3>Color</h3>

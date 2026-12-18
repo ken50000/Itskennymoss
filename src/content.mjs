@@ -60,6 +60,7 @@ export const projects = [
   },
   {
     slug: 'topcoder-ideas',
+    hidden: true, // Off the carousel until its screens arrive (2026-12-18). Remove this line to show it again.
     title: 'Topcoder Ideas',
     summary: 'A community space where Topcoder members submit, discover, and upvote ideas that can grow into paid challenges.',
     role: 'UX Designer',
@@ -110,6 +111,7 @@ export const projects = [
   },
   {
     slug: 'fitness-bingo',
+    hidden: true, // Off the carousel until its screens arrive (2026-12-18). Remove this line to show it again.
     title: 'Fitness Bingo',
     summary: 'A mobile app that turns workouts into bingo challenges, so trying new exercises feels like a game.',
     role: 'Sole designer, graphic design class project',
